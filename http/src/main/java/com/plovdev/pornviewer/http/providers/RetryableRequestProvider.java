@@ -1,5 +1,6 @@
 package com.plovdev.pornviewer.http.providers;
 
+import com.plovdev.pornviewer.core.exceptions.NoInternetException;
 import com.plovdev.pornviewer.core.exceptions.RequestProviderException;
 import com.plovdev.pornviewer.core.exceptions.UnsuccessResponseException;
 import com.plovdev.pornviewer.core.http.PornRequest;
@@ -65,6 +66,10 @@ public class RetryableRequestProvider implements PornRequestProvider {
             try {
                 return request.execute();
             } catch (RequestProviderException e) {
+                if (e instanceof NoInternetException nie) {
+                    throw nie; // No internet, no availability to requests
+                }
+
                 log.warn("Retry {}/{} for request", i + 1, retryCount);
                 Globals.sleep(httpConfig.retryDelay());
 

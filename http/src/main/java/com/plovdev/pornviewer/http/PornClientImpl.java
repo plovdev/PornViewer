@@ -50,7 +50,7 @@ import static com.plovdev.pornviewer.core.utils.Globals.DEFAULT_CHARSET;
 
 public final class PornClientImpl implements PornClient {
     private static final Logger log = LoggerFactory.getLogger(PornClientImpl.class);
-    private static final HttpConfig DEFAULT_HTTP_CONFIG = new HttpConfig(HttpClientType.OK_HTTP_CLIENT, new HeadersConfig(false, List.of(PornRequest.getDefaultHeaders())), RetryPolicy.ON_FAILED, 1000, 1000, 1000, 1000, 3);
+    public static final HttpConfig DEFAULT_HTTP_CONFIG = new HttpConfig(HttpClientType.OK_HTTP_CLIENT, new HeadersConfig(false, List.of(PornRequest.getDefaultHeaders())), RetryPolicy.ON_FAILED, 1000, 1000, 1000, 1000, 3);
 
     private final PornRequestProvider requestProvider;
     private final PVVAHost host;

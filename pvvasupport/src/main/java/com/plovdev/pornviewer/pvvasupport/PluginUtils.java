@@ -1,0 +1,21 @@
+package com.plovdev.pornviewer.pvvasupport;
+
+import com.plovdev.pornviewer.core.models.adapter.PluginInfo;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
+import org.plovdev.pvva.models.PVVAHeader;
+import org.plovdev.pvva.models.PVVAHost;
+import org.plovdev.pvva.models.PluginJson;
+
+public final class PluginUtils {
+    private PluginUtils() {
+    }
+
+    @Contract("_ -> new")
+    public static @NonNull PluginInfo toInfo(@NonNull PVVAHost host) {
+        PVVAHeader header = host.header();
+        PluginJson json = host.pluginJson();
+
+        return new PluginInfo(header.getPluginId(), host.getSystemPluginId(), json.developerId(), json.title(), json.version(), json.description(), json.author(), json.authorPage().orElse(null), json.licenseUrl().orElse(null), json.homepage().orElse(null), null, header.getMinAppVersion(), header.getMaxAppVersion(), header.getBuildId());
+    }
+}

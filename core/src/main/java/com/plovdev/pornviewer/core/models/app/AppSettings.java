@@ -21,7 +21,7 @@ public final class AppSettings {
     }
 
     public AppSettings() {
-        this(new Locale.Builder().setLanguage("ru").setRegion("RU").build(), "default", AppUITheme.SYSTEM, null, false, true);
+        this(new Locale.Builder().setLanguage("ru").setRegion("RU").build(), "default", AppUITheme.SYSTEM, null, false, false);
     }
 
     public AppSettings(@NonNull Locale locale, @NonNull String adapter, @NonNull AppUITheme theme, @Nullable String appPath, boolean loadTrailers, boolean checkPluginSignature) {

@@ -5,6 +5,7 @@ import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,7 +13,7 @@ import java.nio.file.Path;
 public record PVFileManager() {
     private static final Logger log = LoggerFactory.getLogger(PVFileManager.class);
 
-    private static final Path PV_BASE_PATH = Path.of(System.getProperty("pv.home", System.getProperty("user.home")), ".PornViewer");
+    private static final Path PV_BASE_PATH = Path.of(System.getProperty("pv.home", "." + File.separator + "PornViewer 2"));
     private static final Path PV_PLUGINS_PATH = PV_BASE_PATH.resolve("plugins");
     private static final Path PV_DOWNLOADS = PV_BASE_PATH.resolve("downloads");
     private static final Path PV_SYSTEM = PV_BASE_PATH.resolve("system");

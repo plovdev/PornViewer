@@ -110,7 +110,7 @@ public class PornDownloader {
         CryptoUtils.fillRandomBytes(nonce);
         CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(RegisteredSecurityModule.PVVF_SUPPORT), nonce); // update nonce to encrypt metadata
 
-        String json = formJson(info);
+        String json = VideoInfoSerializer.serializeInfo(info);
         byte[] jsonNonce = VideoMetadata.getJsonFullNonce(nonce);
         byte[] jsonId = VideoMetadata.jsonId();
         byte[] encryptedJson = engine.processData(json.getBytes(StandardCharsets.UTF_8), jsonNonce, jsonId);
@@ -120,9 +120,5 @@ public class PornDownloader {
         byte[] encryptedPreview = engine.processData(preview, previewNonce, previewId);
         VideoMetadata metadata = VideoMetadata.ofOnlyRequired(nonce, encryptedJson, encryptedPreview);
         writer.writeVideoMetadata(metadata);
-    }
-
-    private @NonNull String formJson(FullVideoInfo info) {
-        return VideoInfoSerializer.serializeInfo(info);
     }
 }
