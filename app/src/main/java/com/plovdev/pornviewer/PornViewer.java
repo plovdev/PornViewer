@@ -28,6 +28,7 @@ public class PornViewer {
         manager.addAppInitializator(new SettingsInitializer());
         manager.addAppInitializator(new DatabaseInitializer());
         manager.addAppInitializator(new ServerInitializer());
+        manager.addAppInitializator(new CommonInitializer());
         manager.setListener(handler::onNextInitStep);
         manager.initializeApplication();
     }

@@ -1,5 +1,6 @@
 package com.plovdev.pornviewer.init;
 
+import com.plovdev.pornviewer.core.utils.Globals;
 import com.plovdev.pornviewer.server.PornViewerServer;
 
 public class ServerInitializer implements AppInitializer {
@@ -12,5 +13,6 @@ public class ServerInitializer implements AppInitializer {
     public void initialize() {
         PornViewerServer server = PornViewerServer.getInstance();
         server.startServer();
+        Globals.addShutdownHook(server::stopServer);
     }
 }

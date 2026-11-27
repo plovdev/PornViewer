@@ -19,14 +19,16 @@ module ui {
 
     exports com.plovdev.pornviewer.ui to javafx.graphics, javafx.fxml, app;
     opens com.plovdev.pornviewer.ui.controllers to javafx.fxml;
-    exports com.plovdev.pornviewer.ui.components to javafx.graphics, javafx.fxml;
-    opens com.plovdev.pornviewer.ui.components to javafx.fxml;
+    exports com.plovdev.pornviewer.ui.components to javafx.graphics, javafx.fxml, eda;
+    opens com.plovdev.pornviewer.ui.components to javafx.fxml, eda;
 
     exports com.plovdev.pornviewer.ui.components.cards to javafx.graphics, javafx.fxml;
     opens com.plovdev.pornviewer.ui.components.cards to javafx.fxml;
+    exports com.plovdev.pornviewer.ui.components.pluginselector to javafx.fxml, javafx.graphics;
+    opens com.plovdev.pornviewer.ui.components.pluginselector to javafx.fxml;
 
     opens com.plovdev.pornviewer.ui.events to eda;
-    opens com.plovdev.pornviewer.ui.bridge to eda;
 
     exports com.plovdev.pornviewer.ui.tools to javafx.graphics, javafx.fxml;
+    opens com.plovdev.pornviewer.ui.tools to javafx.fxml;
 }

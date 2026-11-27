@@ -1,6 +1,7 @@
 package com.plovdev.pornviewer.ui.controllers;
 
 import com.plovdev.pornviewer.core.models.porn.ShortVideoInfo;
+import com.plovdev.pornviewer.ui.tools.ComponentController;
 import javafx.fxml.FXML;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;

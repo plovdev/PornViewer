@@ -14,6 +14,8 @@ module app {
     requires services;
     requires settings;
     requires server;
+    requires pvva.core;
+    requires pvvasupport;
 
     opens com.plovdev.pornviewer to eda;
 }

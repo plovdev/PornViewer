@@ -1,7 +1,7 @@
 package com.plovdev.pornviewer.ui.components;
 
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
-import com.plovdev.pornviewer.ui.controllers.ComponentController;
+import com.plovdev.pornviewer.ui.tools.ComponentController;
 import com.plovdev.pornviewer.ui.events.ParseCommand;
 import com.plovdev.pornviewer.ui.tools.ComponentLoader;
 import com.plovdev.pornviewer.ui.tools.cardsvisitors.TabCardsVisitor;
@@ -38,14 +38,14 @@ public class PornTabPane extends TabPane implements ComponentController {
     @FXML
     private PornTab downloadsTab;
 
-    private boolean isModelsInited;
-    private boolean isFavoritesInited;
-    private boolean isDownloadsInited;
+    private final PornTabPaneController controller;
 
     public PornTabPane() {
         ComponentLoader.loadComponent("PornTabPane", this, this);
         tabMinWidthProperty().bind(widthProperty().divide(4.5));
         tabMaxWidthProperty().bind(widthProperty().divide(4.5));
+
+        controller = new PornTabPaneController(this);
     }
 
     @FXML
@@ -58,47 +58,26 @@ public class PornTabPane extends TabPane implements ComponentController {
     }
 
     public void init() {
-        GlobalEventManager.broadcastEvent(new ParseCommand(ParseCommand.TabType.HOME, 0));
-
-        modelsTab.setOnSelectionChanged(event -> {
-            if (modelsTab.isSelected()) {
-                if (!isModelsInited) {
-                    GlobalEventManager.broadcastEvent(new ParseCommand(ParseCommand.TabType.MODELS, 0));
-                    isModelsInited = true;
-                }
-            }
-        });
-        favoritesTab.setOnSelectionChanged(event -> {
-            if (favoritesTab.isSelected()) {
-                if (!isFavoritesInited) {
-                    GlobalEventManager.broadcastEvent(new ParseCommand(ParseCommand.TabType.FAVORITES));
-                    isFavoritesInited = true;
-                }
-            }
-        });
-        downloadsTab.setOnSelectionChanged(event -> {
-            if (downloadsTab.isSelected()) {
-                if (!isDownloadsInited) {
-                    GlobalEventManager.broadcastEvent(new ParseCommand(ParseCommand.TabType.DOWNLOADS));
-                    isDownloadsInited = true;
-                }
-            }
-        });
+        controller.initialize(homeTab, modelsTab);
     }
 
-    public TabCardsVisitor<Node> homeCardsVisitor() {
+    public PornTabPaneController getController() {
+        return controller;
+    }
+
+    TabCardsVisitor<Node> homeCardsVisitor() {
         return new TabCardsVisitorImpl<>(homeContainer);
     }
 
-    public TabCardsVisitor<Node> modelsCardsVisitor() {
+    TabCardsVisitor<Node> modelsCardsVisitor() {
         return new TabCardsVisitorImpl<>(modelsContainer);
     }
 
-    public TabCardsVisitor<Node> favoritesCardsVisitor() {
+    TabCardsVisitor<Node> favoritesCardsVisitor() {
         return new TabCardsVisitorImpl<>(favoritesContainer);
     }
 
-    public TabCardsVisitor<Node> downloadsCardsVisitor() {
+    TabCardsVisitor<Node> downloadsCardsVisitor() {
         return new TabCardsVisitorImpl<>(downloadsContainer);
     }
 }

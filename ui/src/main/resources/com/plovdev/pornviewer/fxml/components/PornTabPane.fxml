@@ -15,7 +15,7 @@
     </styleClass>
 
     <tabs>
-        <PornTab fx:id="homeTab" text="Главная">
+        <PornTab fx:id="homeTab" text="Главная" tabType="HOME" dirty="true">
             <content>
                 <CardsScrollPane fx:id="homeScrollPane">
                     <content>
@@ -25,7 +25,7 @@
             </content>
         </PornTab>
 
-        <PornTab fx:id="modelsTab" text="Модели">
+        <PornTab fx:id="modelsTab" text="Модели" tabType="MODELS" dirty="true">
             <content>
                 <CardsScrollPane fx:id="modelsScrollPane">
                     <content>
@@ -35,7 +35,7 @@
             </content>
         </PornTab>
 
-        <PornTab fx:id="favoritesTab" text="Избранное">
+        <PornTab fx:id="favoritesTab" text="Избранное" tabType="FAVORITES" dirty="true">
             <content>
                 <CardsScrollPane fx:id="favoritesScrollPane" pullOfEnable="false">
                     <content>
@@ -45,7 +45,7 @@
             </content>
         </PornTab>
 
-        <PornTab fx:id="downloadsTab" text="Загрузки">
+        <PornTab fx:id="downloadsTab" text="Загрузки" tabType="DOWNLOADS" dirty="true">
             <content>
                 <CardsScrollPane fx:id="downloadsScrollPane" pullOfEnable="false">
                     <content>

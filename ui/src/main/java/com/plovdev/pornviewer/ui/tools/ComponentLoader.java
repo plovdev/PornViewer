@@ -1,6 +1,5 @@
 package com.plovdev.pornviewer.ui.tools;
 
-import com.plovdev.pornviewer.ui.controllers.ComponentController;
 import com.plovdev.pornviewer.ui.exceptions.FXMLLoadingException;
 import javafx.fxml.FXMLLoader;
 import org.slf4j.Logger;

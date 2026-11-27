@@ -50,4 +50,8 @@ public final class Globals {
             Thread.currentThread().interrupt();
         }
     }
+
+    public static void executeVirtual(Runnable run) {
+        VIRTUAL_EXECUTOR.execute(run);
+    }
 }

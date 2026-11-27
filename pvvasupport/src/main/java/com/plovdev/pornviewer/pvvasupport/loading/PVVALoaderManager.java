@@ -38,8 +38,12 @@ public final class PVVALoaderManager {
         return PluginDownloaderHelper.startDownloading(pluginToLoad, PLUGIN_LOADER, CACHED_ADAPTERS);
     }
 
-    public static @Nullable PVVAHost loadPvvaById(String pluginId) {
+    public static PVVAHost loadPvvaById(String pluginId) {
         return CACHED_ADAPTERS.get(pluginId, PVVALoaderManager::directlyLoadHost);
+    }
+
+    public static @Nullable PVVAHost getCachedPlugin(String pluginId) {
+        return CACHED_ADAPTERS.getIfPresent(pluginId);
     }
 
     private static PVVAHost directlyLoadHost(String pluginId) {
