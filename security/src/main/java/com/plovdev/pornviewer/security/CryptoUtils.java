@@ -3,7 +3,7 @@ package com.plovdev.pornviewer.security;
 import com.plovdev.pornviewer.services.NumberUtils;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
-import org.plovdev.keyer.utils.NativeUtils;
+import org.plovdev.keyer.utils.CharactersUtils;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.IvParameterSpec;
@@ -27,7 +27,7 @@ public class CryptoUtils {
     public static final int BASE_NONCE_LENGTH = 8;
 
     public static @NonNull SecretKeySpec createSecretKeySpecFromPassword(byte[] password, byte[] salt) throws NoSuchAlgorithmException, InvalidKeySpecException {
-        char[] passwordChars = NativeUtils.bytesToCharsUTF_8(password);
+        char[] passwordChars = CharactersUtils.bytesToCharsUTF_16LE(password);
         try {
             KeySpec spec = new PBEKeySpec(passwordChars, salt, ITERATIONS, KEY_LENGTH);
             SecretKeyFactory factory = SecretKeyFactory.getInstance(ALGORITHM);

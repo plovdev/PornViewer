@@ -2,6 +2,7 @@ package com.plovdev.pornviewer.security;
 
 import com.plovdev.pornviewer.security.keys.KeysManager;
 import com.plovdev.pornviewer.security.keys.KeysManagerImpl;
+import com.plovdev.pornviewer.services.StackWalkerHelper;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,6 +58,9 @@ public class PVSecurityManager {
         if (!isInited.get()) {
             throw new IllegalStateException("Security manager not initialized");
         }
-        return KEYS_MANAGER.getKeyForModule(module.getModuleId());
+        Class<?> caller = StackWalkerHelper.getCallerClass();
+        String moduleName = StackWalkerHelper.getNameOfCallerModule(caller);
+        System.out.println(moduleName);
+        return KEYS_MANAGER.getKeyForModule(moduleName.toLowerCase());
     }
 }
