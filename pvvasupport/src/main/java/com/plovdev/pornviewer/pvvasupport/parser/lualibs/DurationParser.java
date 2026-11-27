@@ -1,4 +1,4 @@
-package com.plovdev.pornviewer.pvvasupport.parser;
+package com.plovdev.pornviewer.pvvasupport.parser.lualibs;
 
 import java.time.Duration;
 import java.util.regex.Matcher;

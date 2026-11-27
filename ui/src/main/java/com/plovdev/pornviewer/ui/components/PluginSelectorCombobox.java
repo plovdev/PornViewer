@@ -4,9 +4,8 @@ import com.plovdev.pornviewer.core.events.GlobalEventManager;
 import com.plovdev.pornviewer.core.models.adapter.PluginInfo;
 import com.plovdev.pornviewer.core.models.app.AppSettings;
 import com.plovdev.pornviewer.database.tables.PluginsProvider;
-import com.plovdev.pornviewer.pvvasupport.PluginUtils;
-import com.plovdev.pornviewer.pvvasupport.PluginsImportUtils;
 import com.plovdev.pornviewer.pvvasupport.loading.PVVALoaderManager;
+import com.plovdev.pornviewer.pvvasupport.utils.PluginUtils;
 import com.plovdev.pornviewer.settings.SettingsManager;
 import com.plovdev.pornviewer.ui.components.dialogs.FileChooserDialog;
 import com.plovdev.pornviewer.ui.events.ParseCommand;
@@ -57,7 +56,7 @@ public class PluginSelectorCombobox extends ComboBox<String> {
         });
 
         for (PluginInfo info : PluginsProvider.getAllAdapters()) {
-            if (!PluginsImportUtils.isDefaultPlugin(info.systemPluginId())) {
+            if (!PluginUtils.isDefaultPlugin(info.systemPluginId())) {
                 plugins.put(info.systemPluginId(), info);
                 pluginKeyMap.put(info.pluginId(), new PluginKey(info.pluginId(), info.systemPluginId()));
                 this.getItems().add(info.pluginId());
@@ -105,7 +104,7 @@ public class PluginSelectorCombobox extends ComboBox<String> {
         });
 
         PluginInfo info = plugins.get(manager.getAppSettings().getAdapter());
-        if (info != null && !PluginsImportUtils.isDefaultPlugin(info.systemPluginId())) {
+        if (info != null && !PluginUtils.isDefaultPlugin(info.systemPluginId())) {
             getSelectionModel().select(info.pluginId());
         }
     }

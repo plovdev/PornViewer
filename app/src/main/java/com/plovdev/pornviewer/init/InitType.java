@@ -6,6 +6,7 @@ public enum InitType {
     INIT_SECURITY("Initializing security..."),
     INIT_SETTINGS("Loading settings..."),
     INIT_DATABASE("Initializing databases..."),
+    INIT_SERVER("Preparing server..."),
     ERROR("Initializing error, check logs"),
     FINISH("Finish");
 

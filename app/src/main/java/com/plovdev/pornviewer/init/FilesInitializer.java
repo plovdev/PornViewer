@@ -9,8 +9,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public class FilesInitializator implements AppInitializator {
-    private static final Logger log = LoggerFactory.getLogger(FilesInitializator.class);
+public class FilesInitializer implements AppInitializer {
+    private static final Logger log = LoggerFactory.getLogger(FilesInitializer.class);
 
     @Override
     public InitType getInitType() {

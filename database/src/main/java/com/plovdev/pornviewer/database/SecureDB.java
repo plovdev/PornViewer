@@ -3,7 +3,6 @@ package com.plovdev.pornviewer.database;
 import com.plovdev.pornviewer.core.exceptions.NotFoundException;
 import com.plovdev.pornviewer.database.exceptions.PVDataBaseException;
 import com.plovdev.pornviewer.security.PVSecurityManager;
-import com.plovdev.pornviewer.security.RegisteredSecurityModule;
 import com.plovdev.pornviewer.services.crypto.HexUtils;
 import com.plovdev.pornviewer.services.files.PVFileManager;
 import org.jspecify.annotations.NonNull;
@@ -30,7 +29,7 @@ public final class SecureDB {
     }
 
     public static @NonNull Connection initCipherer() {
-        byte[] password = PVSecurityManager.getPassword(RegisteredSecurityModule.DATABASE);
+        byte[] password = PVSecurityManager.getPassword();
         Properties props = new Properties();
         try {
             Class.forName("org.sqlite.JDBC");

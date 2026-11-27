@@ -10,20 +10,20 @@ import java.util.List;
  * Application initializator manager.
  * Not thread safe
  */
-public class InitializatorManager {
-    private static final Logger log = LoggerFactory.getLogger(InitializatorManager.class);
-    private final List<AppInitializator> initializators;
+public class InitializerManager {
+    private static final Logger log = LoggerFactory.getLogger(InitializerManager.class);
+    private final List<AppInitializer> initializators;
     private InitializatorListener listener;
 
-    public InitializatorManager() {
+    public InitializerManager() {
         initializators = new ArrayList<>();
     }
 
-    public void addAppInitializator(AppInitializator init) {
+    public void addAppInitializator(AppInitializer init) {
         initializators.add(init);
     }
 
-    public void removeAppInitializator(AppInitializator init) {
+    public void removeAppInitializator(AppInitializer init) {
         initializators.remove(init);
     }
 
@@ -41,13 +41,15 @@ public class InitializatorManager {
         int totalValue = 0;
         try {
             int percent = 100 / initializators.size(); // деление без floa point для того чтобы в конце finish мог закончить status bar
-            for (AppInitializator initializator : initializators) {
+            for (AppInitializer initializator : initializators) {
                 InitType result = initializator.getInitType();
                 listener.onInit(result, totalValue);
+                log.info(result.getMessage());
                 initializator.initialize();
                 totalValue += percent;
             }
 
+            log.info("Initialization finished");
             listener.onInit(InitType.FINISH, 100); // Обновляем до finish в любом случае, чтобы выглядело что что то еще инициализируется.
         } catch (Exception e) {
             log.error("Error initialize app: ", e);

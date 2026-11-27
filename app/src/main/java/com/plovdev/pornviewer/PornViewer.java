@@ -12,21 +12,22 @@ public class PornViewer {
 
     static void main(String[] args) {
         log.info("Starting application");
-        setupAppInitializator();
+        setupAppInitializer();
 
         Application.launch(PornViewerApplication.class, args);
     }
 
-    private static void setupAppInitializator() {
+    private static void setupAppInitializer() {
         SplashScreenHandler handler = new SplashScreenHandler();
         handler.onNextInitStep(InitType.START, 0);
         GlobalEventManager.registerListener(handler);
 
-        InitializatorManager manager = new InitializatorManager();
-        manager.addAppInitializator(new FilesInitializator());
-        manager.addAppInitializator(new SecurityInitializator());
-        manager.addAppInitializator(new SettingsInitializator());
-        manager.addAppInitializator(new DatabaseInitializator());
+        InitializerManager manager = new InitializerManager();
+        manager.addAppInitializator(new FilesInitializer());
+        manager.addAppInitializator(new SecurityInitializer());
+        manager.addAppInitializator(new SettingsInitializer());
+        manager.addAppInitializator(new DatabaseInitializer());
+        manager.addAppInitializator(new ServerInitializer());
         manager.setListener(handler::onNextInitStep);
         manager.initializeApplication();
     }

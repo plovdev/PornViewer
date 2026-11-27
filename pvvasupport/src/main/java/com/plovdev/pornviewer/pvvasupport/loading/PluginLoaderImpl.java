@@ -1,7 +1,7 @@
 package com.plovdev.pornviewer.pvvasupport.loading;
 
 import com.plovdev.pornviewer.core.models.adapter.PluginsListItem;
-import com.plovdev.pornviewer.pvvasupport.PluginsImportUtils;
+import com.plovdev.pornviewer.pvvasupport.loading.utils.PluginsImportUtils;
 import com.plovdev.pornviewer.pvvasupport.exceptions.PluginLoadingException;
 import com.plovdev.pornviewer.pvvasupport.verifiers.HashPluginVerifier;
 import com.plovdev.pornviewer.pvvasupport.verifiers.SignaturePluginVerifier;

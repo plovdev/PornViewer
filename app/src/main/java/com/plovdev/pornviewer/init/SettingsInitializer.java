@@ -5,7 +5,7 @@ import com.plovdev.pornviewer.settings.SettingsManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class SettingsInitializator implements AppInitializator {
+public class SettingsInitializer implements AppInitializer {
     private static final Logger log = LoggerFactory.getLogger("CLEAR");
 
     @Override

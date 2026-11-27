@@ -1,10 +1,9 @@
-package com.plovdev.pornviewer.settings;
+package com.plovdev.pornviewer.settings.internal;
 
 import com.plovdev.pornviewer.core.models.app.AppSettings;
 import com.plovdev.pornviewer.security.CryptoEngine;
 import com.plovdev.pornviewer.security.CryptoUtils;
 import com.plovdev.pornviewer.security.PVSecurityManager;
-import com.plovdev.pornviewer.security.RegisteredSecurityModule;
 import com.plovdev.pornviewer.services.exceptions.SettingsLoadingException;
 import com.plovdev.pornviewer.services.files.PVFileManager;
 import com.plovdev.pornviewer.services.json.JSONSerializer;
@@ -38,7 +37,7 @@ public class SettingsLoader {
             System.arraycopy(settingsFileData, 0, nonce, 0, 12);
             System.arraycopy(settingsFileData, 12, salt, 0, 16);
 
-            CryptoEngine engine = new CryptoEngine(Cipher.DECRYPT_MODE, PVSecurityManager.getPassword(RegisteredSecurityModule.SETTINGS), salt);
+            CryptoEngine engine = new CryptoEngine(Cipher.DECRYPT_MODE, PVSecurityManager.getPassword(), salt);
             byte[] jsonData = engine.processData(settingsFileData, 28, settingsDataLength, nonce, SETTINGS_AEAD_DATA);
             try {
                 return JSONSerializer.deserialize(jsonData, AppSettings.class);
@@ -62,7 +61,7 @@ public class SettingsLoader {
         System.arraycopy(salt, 0, nonceAndSalt, 12, 16);
 
         try {
-            CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(RegisteredSecurityModule.SETTINGS), salt);
+            CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(), salt);
             byte[] encryptedSettings = engine.processData(settingsFileData, nonce, SETTINGS_AEAD_DATA);
             Files.write(PVFileManager.getPvAppSettingsPath(), nonceAndSalt, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.CREATE);
             Files.write(PVFileManager.getPvAppSettingsPath(), encryptedSettings, StandardOpenOption.WRITE, StandardOpenOption.APPEND);

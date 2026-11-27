@@ -2,7 +2,7 @@ package com.plovdev.pornviewer.init;
 
 import com.plovdev.pornviewer.security.PVSecurityManager;
 
-public class SecurityInitializator implements AppInitializator {
+public class SecurityInitializer implements AppInitializer {
     @Override
     public InitType getInitType() {
         return InitType.INIT_SECURITY;

@@ -1,6 +1,6 @@
 package com.plovdev.pornviewer.init;
 
-public interface AppInitializator {
+public interface AppInitializer {
     InitType getInitType();
     void initialize();
 }

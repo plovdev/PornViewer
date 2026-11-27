@@ -2,6 +2,7 @@ package com.plovdev.pornviewer.settings;
 
 import com.plovdev.pornviewer.core.models.app.AppSettings;
 import com.plovdev.pornviewer.services.exceptions.SettingsLoadingException;
+import com.plovdev.pornviewer.settings.internal.SettingsLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -8,6 +8,7 @@ import com.plovdev.pornviewer.core.models.porn.CategoryInfo;
 import com.plovdev.pornviewer.core.models.porn.FullVideoInfo;
 import com.plovdev.pornviewer.core.models.porn.ModelInfo;
 import com.plovdev.pornviewer.core.models.porn.ShortVideoInfo;
+import com.plovdev.pornviewer.http.downloading.PornDownloader;
 import com.plovdev.pornviewer.http.providers.HttpClientRequestProvider;
 import com.plovdev.pornviewer.http.providers.OkHttpRequestProvider;
 import com.plovdev.pornviewer.http.providers.PornRequestProvider;
@@ -242,10 +243,6 @@ public final class PornClientImpl implements PornClient {
         if (page < 0) {
             throw new IllegalArgumentException("Page must be >= 0");
         }
-    }
-
-    public PornRequestProvider getRequestProvider() {
-        return requestProvider;
     }
 
     public PVVAHost getHost() {

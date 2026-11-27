@@ -1,6 +1,5 @@
 package com.plovdev.pornviewer.pvvasupport.parser.lualibs;
 
-import com.plovdev.pornviewer.pvvasupport.parser.DurationParser;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;

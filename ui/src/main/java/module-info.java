@@ -1,0 +1,32 @@
+module ui {
+    requires core;
+    requires database;
+    requires eda;
+    requires http;
+    requires javafx.base;
+    requires javafx.controls;
+    requires javafx.fxml;
+    requires javafx.graphics;
+    requires org.jspecify;
+    requires org.slf4j;
+    requires pvva.core;
+    requires pvvasupport;
+    requires services;
+    requires settings;
+
+    exports com.plovdev.pornviewer.ui.exceptions;
+    exports com.plovdev.pornviewer.ui.events;
+
+    exports com.plovdev.pornviewer.ui to javafx.graphics, javafx.fxml, app;
+    opens com.plovdev.pornviewer.ui.controllers to javafx.fxml;
+    exports com.plovdev.pornviewer.ui.components to javafx.graphics, javafx.fxml;
+    opens com.plovdev.pornviewer.ui.components to javafx.fxml;
+
+    exports com.plovdev.pornviewer.ui.components.cards to javafx.graphics, javafx.fxml;
+    opens com.plovdev.pornviewer.ui.components.cards to javafx.fxml;
+
+    opens com.plovdev.pornviewer.ui.events to eda;
+    opens com.plovdev.pornviewer.ui.bridge to eda;
+
+    exports com.plovdev.pornviewer.ui.tools to javafx.graphics, javafx.fxml;
+}

@@ -6,7 +6,6 @@ import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoHeader;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoMetadata;
 import com.plovdev.pornviewer.security.CryptoEngine;
 import com.plovdev.pornviewer.security.PVSecurityManager;
-import com.plovdev.pornviewer.security.RegisteredSecurityModule;
 import com.plovdev.pornviewer.server.models.CalculatedVideoParams;
 import com.plovdev.pornviewer.server.models.RequestedChunk;
 import com.plovdev.pornviewer.server.models.VideoRequestSet;
@@ -71,7 +70,7 @@ public class RequestUtils {
 
     public static @NonNull VideoRequestSet loadEncryptedVideo(File file) {
         EncryptedVideo video = PVVFVideoReader.readVideo(file);
-        CryptoEngine engine = new CryptoEngine(Cipher.DECRYPT_MODE, PVSecurityManager.getPassword(RegisteredSecurityModule.PVVF_SUPPORT), video.getVideoHeader().baseNonce());
+        CryptoEngine engine = new CryptoEngine(Cipher.DECRYPT_MODE, PVSecurityManager.getPassword(), video.getVideoHeader().baseNonce());
 
         return new VideoRequestSet(video, engine);
     }

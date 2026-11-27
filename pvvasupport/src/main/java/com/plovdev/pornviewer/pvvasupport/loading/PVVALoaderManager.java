@@ -5,7 +5,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import com.plovdev.pornviewer.core.models.adapter.PluginInfo;
 import com.plovdev.pornviewer.core.models.adapter.PluginsListItem;
 import com.plovdev.pornviewer.database.tables.PluginsProvider;
-import com.plovdev.pornviewer.pvvasupport.PluginsImportUtils;
+import com.plovdev.pornviewer.pvvasupport.loading.utils.PluginsImportUtils;
 import com.plovdev.pornviewer.services.files.PVFileManager;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;

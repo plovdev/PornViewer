@@ -67,7 +67,7 @@
         <test.scope>test</test.scope>
 
         <jspec.version>1.0.0</jspec.version>
-        <jspec.scope>provided</jspec.scope>
+        <jspec.scope>compile</jspec.scope>
     </properties>
 
     <dependencies>

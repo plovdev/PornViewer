@@ -1,4 +1,4 @@
-package com.plovdev.pornviewer.pvvasupport;
+package com.plovdev.pornviewer.pvvasupport.utils;
 
 import com.plovdev.pornviewer.core.models.adapter.PluginInfo;
 import org.jetbrains.annotations.Contract;
@@ -9,6 +9,10 @@ import org.plovdev.pvva.models.PluginJson;
 
 public final class PluginUtils {
     private PluginUtils() {
+    }
+
+    public static boolean isDefaultPlugin(String pluginId) {
+        return "default".equals(pluginId);
     }
 
     @Contract("_ -> new")

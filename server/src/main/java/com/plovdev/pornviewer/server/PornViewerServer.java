@@ -39,7 +39,7 @@ public class PornViewerServer {
 
     private PornViewerServer() {
         try {
-            ConfigReader reader = new ConfigReader("/configs/server.properties");
+            ConfigReader reader = new ConfigReader("/configs/server.config");
             this.host = reader.getEnv("host");
             this.port = reader.getInt("port");
             this.backlog = reader.getInt("backlog");

@@ -16,7 +16,7 @@ public final class SignatureUtils {
 
     public static boolean verifyData(byte[] publicKey, byte[] data, byte[] signBytes) {
         try {
-            Signature signature = prepareSignature(publicKey, signBytes);
+            Signature signature = prepareSignature(publicKey);
             signature.update(data);
             return signature.verify(signBytes);
         } catch (Exception e) {
@@ -26,7 +26,7 @@ public final class SignatureUtils {
 
     public static boolean verifyData(byte[] publicKey, ByteBuffer data, byte[] signBytes) {
         try {
-            Signature signature = prepareSignature(publicKey, signBytes);
+            Signature signature = prepareSignature(publicKey);
             signature.update(data);
             return signature.verify(signBytes);
         } catch (Exception e) {
@@ -34,14 +34,7 @@ public final class SignatureUtils {
         }
     }
 
-    private static @NonNull Signature prepareSignature(byte[] publicKey, byte[] signBytes) throws NoSuchAlgorithmException, InvalidKeyException {
-        if (publicKey == null || publicKey.length != 32) {
-            throw new IllegalArgumentException("Public key must be 32 bytes");
-        }
-        if (signBytes == null || signBytes.length != 64) {
-            throw new IllegalArgumentException("Signature must be 64 bytes.");
-        }
-
+    private static @NonNull Signature prepareSignature(byte[] publicKey) throws NoSuchAlgorithmException, InvalidKeyException {
         Signature signature = Signature.getInstance(ALGORITHM);
         signature.initVerify(SignatureKeysUtils.getPublicKeyFromRaw(publicKey));
 

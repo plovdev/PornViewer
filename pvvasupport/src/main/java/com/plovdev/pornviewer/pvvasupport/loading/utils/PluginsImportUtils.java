@@ -1,4 +1,4 @@
-package com.plovdev.pornviewer.pvvasupport;
+package com.plovdev.pornviewer.pvvasupport.loading.utils;
 
 import com.plovdev.pornviewer.core.models.app.VerifiedHash;
 import com.plovdev.pornviewer.database.tables.PluginsProvider;
@@ -7,6 +7,7 @@ import com.plovdev.pornviewer.pvvasupport.exceptions.PluginImportException;
 import com.plovdev.pornviewer.pvvasupport.exceptions.PluginNotVerifiedException;
 import com.plovdev.pornviewer.pvvasupport.exceptions.PluginSavingException;
 import com.plovdev.pornviewer.pvvasupport.loading.validator.PluginValidator;
+import com.plovdev.pornviewer.pvvasupport.utils.PluginUtils;
 import com.plovdev.pornviewer.pvvasupport.verifiers.PluginVerifier;
 import com.plovdev.pornviewer.pvvasupport.verifiers.SignaturePluginVerifier;
 import com.plovdev.pornviewer.security.DigestUtils;
@@ -29,10 +30,6 @@ public final class PluginsImportUtils {
     private static final Logger log = LoggerFactory.getLogger(PluginsImportUtils.class);
 
     private PluginsImportUtils() {
-    }
-
-    public static boolean isDefaultPlugin(String pluginId) {
-        return "default".equals(pluginId);
     }
 
     public static void saveDownloadedPlugin(String pluginId, PVVAHost host, byte @NonNull [] pluginData) {

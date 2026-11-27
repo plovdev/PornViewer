@@ -1,4 +1,4 @@
-package com.plovdev.pornviewer.http;
+package com.plovdev.pornviewer.http.downloading;
 
 import com.plovdev.pornviewer.core.events.DownloadingType;
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
@@ -53,7 +53,7 @@ public class PornDownloader {
 
                 // step 2 - init cipher engine
                 // get ready to encrypt video chunks
-                CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(RegisteredSecurityModule.PVVF_SUPPORT), header.baseNonce());
+                CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(), header.baseNonce());
 
                 // step 3 - load, encrypt and save video chunks:
                 loadAndSaveVideoChunks(writer, videoId, engine);
@@ -108,7 +108,7 @@ public class PornDownloader {
     private void prepareAndWriteMetadata(@NonNull PVVFWriter writer, FullVideoInfo info, byte[] preview) {
         byte[] nonce = new byte[VideoMetadata.BASE_NONCE_LENGTH];
         CryptoUtils.fillRandomBytes(nonce);
-        CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(RegisteredSecurityModule.PVVF_SUPPORT), nonce); // update nonce to encrypt metadata
+        CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(), nonce); // update nonce to encrypt metadata
 
         String json = VideoInfoSerializer.serializeInfo(info);
         byte[] jsonNonce = VideoMetadata.getJsonFullNonce(nonce);
