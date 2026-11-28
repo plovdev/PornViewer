@@ -1,5 +1,6 @@
 package com.plovdev.pornviewer;
 
+import com.plovdev.pornviewer.core.errorapi.ExceptionManager;
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
 import com.plovdev.pornviewer.init.*;
 import com.plovdev.pornviewer.ui.PornViewerApplication;
@@ -12,8 +13,9 @@ public class PornViewer {
 
     static void main(String[] args) {
         log.info("Starting application");
-        setupAppInitializer();
+        ExceptionManager.init();
 
+        setupAppInitializer();
         Application.launch(PornViewerApplication.class, args);
     }
 

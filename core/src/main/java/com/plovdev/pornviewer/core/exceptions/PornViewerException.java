@@ -1,5 +1,7 @@
 package com.plovdev.pornviewer.core.exceptions;
 
+import com.plovdev.pornviewer.core.errorapi.ErrorNotify;
+
 public class PornViewerException extends RuntimeException {
     public PornViewerException() {
     }
@@ -18,5 +20,9 @@ public class PornViewerException extends RuntimeException {
 
     public PornViewerException(String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace) {
         super(message, cause, enableSuppression, writableStackTrace);
+    }
+
+    public ErrorNotify.ErrorType getErrorType() {
+        return ErrorNotify.ErrorType.ERROR;
     }
 }

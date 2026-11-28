@@ -1,6 +1,8 @@
 package com.plovdev.pornviewer.security.exceptions;
 
-public class PornViewerSecurityException extends SecurityException {
+import com.plovdev.pornviewer.core.exceptions.PornViewerException;
+
+public class PornViewerSecurityException extends PornViewerException {
     public PornViewerSecurityException() {
     }
 

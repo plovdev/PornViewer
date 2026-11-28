@@ -22,8 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static com.plovdev.pornviewer.core.exceptions.NoInternetException.ERR_MESSAGE;
-
 public class HttpClientRequestProvider implements PornRequestProvider {
     private static final Logger log = LoggerFactory.getLogger(HttpClientRequestProvider.class);
     private final HttpClient.Builder HTTP_BUILDER = HttpClient.newBuilder()
@@ -66,7 +64,7 @@ public class HttpClientRequestProvider implements PornRequestProvider {
                 throw new UnsuccessResponseException("Non success 'get' response", code);
             }
         } catch (UnknownHostException e) {
-            throw new NoInternetException(ERR_MESSAGE, e);
+            throw new NoInternetException(e);
         } catch (IOException | InterruptedException e) {
             throw new RequestProviderException(e);
         }
@@ -105,7 +103,7 @@ public class HttpClientRequestProvider implements PornRequestProvider {
                 throw new UnsuccessResponseException("Non success 'get' response", code);
             }
         } catch (UnknownHostException e) {
-            throw new NoInternetException(ERR_MESSAGE, e);
+            throw new NoInternetException(e);
         } catch (IOException | InterruptedException e) {
             throw new RequestProviderException(e);
         }

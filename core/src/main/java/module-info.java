@@ -5,9 +5,11 @@ module core {
     requires org.jetbrains.annotations;
     requires org.jspecify;
     requires org.slf4j;
+    requires java.desktop;
 
     exports com.plovdev.pornviewer.core.events;
     exports com.plovdev.pornviewer.core.exceptions;
+    exports com.plovdev.pornviewer.core.errorapi;
     exports com.plovdev.pornviewer.core.http;
     exports com.plovdev.pornviewer.core.models.app;
     exports com.plovdev.pornviewer.core.models.adapter;

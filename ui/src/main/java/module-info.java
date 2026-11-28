@@ -31,4 +31,6 @@ module ui {
 
     exports com.plovdev.pornviewer.ui.tools to javafx.graphics, javafx.fxml;
     opens com.plovdev.pornviewer.ui.tools to javafx.fxml;
+    exports com.plovdev.pornviewer.ui.alerts to eda, javafx.fxml, javafx.graphics;
+    opens com.plovdev.pornviewer.ui.alerts to eda, javafx.fxml;
 }

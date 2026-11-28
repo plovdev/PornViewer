@@ -1,5 +1,7 @@
 package com.plovdev.pornviewer.pvvasupport.exceptions;
 
+import com.plovdev.pornviewer.core.errorapi.ErrorNotify;
+
 public class UnsupportedPluginException extends PluginLoadingException {
     public UnsupportedPluginException() {
     }
@@ -18,5 +20,10 @@ public class UnsupportedPluginException extends PluginLoadingException {
 
     public UnsupportedPluginException(String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace) {
         super(message, cause, enableSuppression, writableStackTrace);
+    }
+
+    @Override
+    public ErrorNotify.ErrorType getErrorType() {
+        return ErrorNotify.ErrorType.ALERT;
     }
 }

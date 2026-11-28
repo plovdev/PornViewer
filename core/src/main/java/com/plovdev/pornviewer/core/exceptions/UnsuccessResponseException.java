@@ -1,5 +1,7 @@
 package com.plovdev.pornviewer.core.exceptions;
 
+import com.plovdev.pornviewer.core.errorapi.ErrorNotify;
+
 public class UnsuccessResponseException extends RequestProviderException {
     private String response;
     private int code;
@@ -41,5 +43,10 @@ public class UnsuccessResponseException extends RequestProviderException {
 
     public int getCode() {
         return code;
+    }
+
+    @Override
+    public ErrorNotify.ErrorType getErrorType() {
+        return ErrorNotify.ErrorType.ALERT;
     }
 }

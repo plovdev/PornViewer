@@ -1,5 +1,6 @@
 package com.plovdev.pornviewer.database.exceptions;
 
+import com.plovdev.pornviewer.core.errorapi.ErrorNotify;
 import com.plovdev.pornviewer.core.exceptions.PornViewerException;
 
 public class PVDataBaseException extends PornViewerException {
@@ -45,5 +46,10 @@ public class PVDataBaseException extends PornViewerException {
 
     public int getCode() {
         return code;
+    }
+
+    @Override
+    public ErrorNotify.ErrorType getErrorType() {
+        return ErrorNotify.ErrorType.FATAL;
     }
 }

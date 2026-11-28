@@ -1,5 +1,6 @@
 package com.plovdev.pornviewer.pvvasupport.exceptions;
 
+import com.plovdev.pornviewer.core.errorapi.ErrorNotify;
 import com.plovdev.pornviewer.security.exceptions.PornViewerSecurityException;
 
 public class PluginNotVerifiedException extends PornViewerSecurityException {
@@ -16,5 +17,10 @@ public class PluginNotVerifiedException extends PornViewerSecurityException {
 
     public PluginNotVerifiedException(Throwable cause) {
         super(cause);
+    }
+
+    @Override
+    public ErrorNotify.ErrorType getErrorType() {
+        return ErrorNotify.ErrorType.WARN;
     }
 }

@@ -24,8 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 
-import static com.plovdev.pornviewer.core.exceptions.NoInternetException.ERR_MESSAGE;
-
 public class OkHttpRequestProvider implements PornRequestProvider {
     private static final Logger log = LoggerFactory.getLogger(OkHttpRequestProvider.class);
 
@@ -47,7 +45,7 @@ public class OkHttpRequestProvider implements PornRequestProvider {
                 throw new UnsuccessResponseException("Non success 'get' response", responseBody, response.code());
             }
         } catch (UnknownHostException e) {
-            throw new NoInternetException(ERR_MESSAGE, e);
+            throw new NoInternetException(e);
         } catch (IOException e) {
             throw new RequestProviderException(e);
         }
@@ -63,7 +61,7 @@ public class OkHttpRequestProvider implements PornRequestProvider {
                 throw new UnsuccessResponseException("Non success 'raw' response", body.string());
             }
         } catch (UnknownHostException e) {
-            throw new NoInternetException(ERR_MESSAGE, e);
+            throw new NoInternetException(e);
         } catch (IOException e) {
             throw new RequestProviderException(e);
         }
@@ -81,7 +79,7 @@ public class OkHttpRequestProvider implements PornRequestProvider {
                 throw new UnsuccessResponseException("Non success 'stream' response", body.string());
             }
         } catch (UnknownHostException e) {
-            throw new NoInternetException(ERR_MESSAGE, e);
+            throw new NoInternetException(e);
         } catch (IOException e) {
             throw new RequestProviderException(e);
         }
@@ -98,7 +96,7 @@ public class OkHttpRequestProvider implements PornRequestProvider {
                 throw new UnsuccessResponseException("Non success 'check' response", body.string());
             }
         } catch (UnknownHostException e) {
-            throw new NoInternetException(ERR_MESSAGE, e);
+            throw new NoInternetException(e);
         } catch (IOException e) {
             throw new RequestProviderException(e);
         }

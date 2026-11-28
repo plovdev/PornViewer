@@ -1,5 +1,6 @@
 package com.plovdev.pornviewer.pvvasupport.exceptions;
 
+import com.plovdev.pornviewer.core.errorapi.ErrorNotify;
 import com.plovdev.pornviewer.core.exceptions.PornViewerException;
 import org.plovdev.pvva.models.configs.httpconfig.HttpClientType;
 
@@ -36,5 +37,10 @@ public class NoSuchRequestProviderException extends PornViewerException {
 
     public HttpClientType getClientType() {
         return clientType;
+    }
+
+    @Override
+    public ErrorNotify.ErrorType getErrorType() {
+        return ErrorNotify.ErrorType.WARN;
     }
 }

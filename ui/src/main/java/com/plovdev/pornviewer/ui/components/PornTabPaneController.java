@@ -1,5 +1,6 @@
 package com.plovdev.pornviewer.ui.components;
 
+import com.plovdev.pornviewer.core.errorapi.ErrorPusher;
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
 import com.plovdev.pornviewer.http.PornClient;
 import com.plovdev.pornviewer.http.PornClientImpl;
@@ -77,7 +78,7 @@ public class PornTabPaneController {
                     }
                 }
             } catch (UnsupportedOperationException e) {
-                log.info("Plugin don't supports method {}", command.getTabType().name());
+                ErrorPusher.alert("Plugin don't support method " + command.getTabType(), e);
             }
         });
     }
