@@ -1,6 +1,7 @@
 package com.plovdev.pornviewer.init;
 
 import com.plovdev.pornviewer.pvvasupport.loading.PVVALoaderManager;
+import com.plovdev.pornviewer.system.network.NetworkManager;
 import org.plovdev.pvva.plugins.PVVAHostProviderManager;
 
 public class CommonInitializer implements AppInitializer {
@@ -12,5 +13,6 @@ public class CommonInitializer implements AppInitializer {
     @Override
     public void initialize() {
         PVVAHostProviderManager.setPluginsProvider(PVVALoaderManager::getCachedPlugin);
+        NetworkManager.init();
     }
 }

@@ -13,6 +13,7 @@ module ui {
     requires pvvasupport;
     requires services;
     requires settings;
+    requires systemapi;
 
     exports com.plovdev.pornviewer.ui.exceptions;
     exports com.plovdev.pornviewer.ui.events;
@@ -28,6 +29,7 @@ module ui {
     opens com.plovdev.pornviewer.ui.components.pluginselector to javafx.fxml;
 
     opens com.plovdev.pornviewer.ui.events to eda;
+    opens com.plovdev.pornviewer.ui to eda;
 
     exports com.plovdev.pornviewer.ui.tools to javafx.graphics, javafx.fxml;
     opens com.plovdev.pornviewer.ui.tools to javafx.fxml;

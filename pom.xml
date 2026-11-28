@@ -26,6 +26,7 @@
         <module>server</module>
         <module>pvifsupport</module>
         <module>settings</module>
+        <module>systemapi</module>
     </modules>
 
     <licenses>

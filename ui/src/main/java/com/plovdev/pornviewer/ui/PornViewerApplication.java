@@ -4,6 +4,7 @@ import com.plovdev.pornviewer.core.errorapi.ExceptionManager;
 import com.plovdev.pornviewer.core.events.BasicChannelEvent;
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
 import com.plovdev.pornviewer.settings.SettingsManager;
+import com.plovdev.pornviewer.system.events.InternetChangedEvent;
 import com.plovdev.pornviewer.ui.exceptions.handlers.UIExceptionHandler;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -11,15 +12,20 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.jspecify.annotations.NonNull;
+import org.plovdev.eda.reflect.Subscribe;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
 
 public class PornViewerApplication extends Application {
+    private static final Logger log = LoggerFactory.getLogger(PornViewerApplication.class);
     private final SettingsManager SETTINGS = SettingsManager.getInstance();
 
     @Override
     public void init() {
         ExceptionManager.registerExceptionHandler(new UIExceptionHandler());
+        GlobalEventManager.registerListener(new internetListener());
     }
 
     @Override
@@ -34,6 +40,13 @@ public class PornViewerApplication extends Application {
         primaryStage.show();
 
         GlobalEventManager.broadcastEvent(new BasicChannelEvent("app.initializing.finish"));
+    }
+
+    private static final class internetListener {
+        @Subscribe(channel = InternetChangedEvent.CHANNEL)
+        void onInternet(@NonNull InternetChangedEvent event) {
+            log.info("Internet status: {}", event.isHasInternet());
+        }
     }
 
     @Override

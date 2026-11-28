@@ -32,7 +32,7 @@ public class PluginSelectorCombobox extends ComboBox<PluginSelectorItem> {
                     File plugin = FileChooserDialog.selectPvva(getScene().getWindow());
                     if (plugin != null && plugin.isFile()) {
                         disable();
-                        controller.onPluginImport(plugin.toPath());
+                        controller.onPluginImport(plugin.toPath(), old);
                     } else {
                         select(old);
                     }

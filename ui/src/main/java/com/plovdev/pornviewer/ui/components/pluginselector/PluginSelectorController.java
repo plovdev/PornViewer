@@ -7,7 +7,7 @@ import java.nio.file.Path;
 public interface PluginSelectorController {
     void init();
 
-    void onPluginImport(Path pluginPath);
+    void onPluginImport(Path pluginPath, PluginSelectorItem old);
 
     void onAdapterSelected(PluginInfo info);
 }

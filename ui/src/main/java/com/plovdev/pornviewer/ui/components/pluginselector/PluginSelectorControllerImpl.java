@@ -40,7 +40,7 @@ public class PluginSelectorControllerImpl implements PluginSelectorController {
     }
 
     @Override
-    public void onPluginImport(Path pluginPath) {
+    public void onPluginImport(Path pluginPath, PluginSelectorItem old) {
         Globals.executeVirtual(() -> {
             try {
                 PVVAHost host = PVVALoaderManager.importPlugin(pluginPath);
@@ -48,6 +48,9 @@ public class PluginSelectorControllerImpl implements PluginSelectorController {
                 PluginSelectorItem selectorItem = new PluginSelectorItem.PluginItem(info);
 
                 combobox.addAndSelectFirst(selectorItem);
+            } catch (Exception e) {
+                combobox.select(old);
+                throw e;
             } finally {
                 combobox.enable();
             }
