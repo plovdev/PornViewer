@@ -3,6 +3,7 @@ package com.plovdev.pornviewer.ui;
 import com.plovdev.pornviewer.core.errorapi.ExceptionManager;
 import com.plovdev.pornviewer.core.events.BasicChannelEvent;
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
+import com.plovdev.pornviewer.services.files.ConfigReader;
 import com.plovdev.pornviewer.settings.SettingsManager;
 import com.plovdev.pornviewer.system.events.InternetChangedEvent;
 import com.plovdev.pornviewer.ui.exceptions.handlers.UIExceptionHandler;
@@ -35,7 +36,7 @@ public class PornViewerApplication extends Application {
         Scene scene = new Scene(root);
         scene.getStylesheets().add(Objects.requireNonNull(PornViewerApplication.class.getResource("/com/plovdev/pornviewer/css/white.css")).toExternalForm());
 
-        primaryStage.setTitle("PornViewer 2");
+        primaryStage.setTitle(ConfigReader.loadAppInfo().appName());
         primaryStage.setScene(scene);
         primaryStage.show();
 

@@ -1,8 +1,8 @@
 package com.plovdev.pornviewer.ui.components;
 
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
-import com.plovdev.pornviewer.ui.tools.ComponentController;
 import com.plovdev.pornviewer.ui.events.ParseCommand;
+import com.plovdev.pornviewer.ui.tools.ComponentController;
 import com.plovdev.pornviewer.ui.tools.ComponentLoader;
 import com.plovdev.pornviewer.ui.tools.cardsvisitors.TabCardsVisitor;
 import com.plovdev.pornviewer.ui.tools.cardsvisitors.TabCardsVisitorImpl;

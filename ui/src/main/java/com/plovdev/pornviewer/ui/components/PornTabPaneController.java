@@ -8,6 +8,7 @@ import com.plovdev.pornviewer.ui.components.cards.ModelCard;
 import com.plovdev.pornviewer.ui.components.cards.VideoCard;
 import com.plovdev.pornviewer.ui.events.ParseCommand;
 import com.plovdev.pornviewer.ui.events.PluginAdapterChanged;
+import com.plovdev.pornviewer.ui.tools.ComponentController;
 import com.plovdev.pornviewer.ui.tools.cardsvisitors.TabCardsVisitor;
 import javafx.scene.Node;
 import org.jspecify.annotations.NonNull;
@@ -19,7 +20,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class PornTabPaneController {
+public class PornTabPaneController implements ComponentController {
     private static final Logger log = LoggerFactory.getLogger(PornTabPaneController.class);
     private final ExecutorService loadingExecutor = Executors.newFixedThreadPool(4); // TODO: creatie single common cleanup system
 
