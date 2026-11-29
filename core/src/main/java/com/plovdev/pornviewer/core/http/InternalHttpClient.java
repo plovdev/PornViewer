@@ -15,20 +15,12 @@ import java.time.Duration;
 import java.util.Map;
 
 public final class InternalHttpClient {
-    private static final HttpClient client;
-
-    static {
-        client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
-                .followRedirects(HttpClient.Redirect.NEVER)
-                .version(HttpClient.Version.HTTP_1_1)
-                .executor(Globals.VIRTUAL_EXECUTOR)
-                .build();
-        Globals.addShutdownHook(() -> {
-            client.shutdownNow();
-            client.close();
-        });
-    }
+    private static final HttpClient client = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .followRedirects(HttpClient.Redirect.NEVER)
+            .version(HttpClient.Version.HTTP_1_1)
+            .executor(Globals.VIRTUAL_EXECUTOR)
+            .build();
 
     private InternalHttpClient() {
         throw new UnsupportedOperationException();
@@ -84,5 +76,10 @@ public final class InternalHttpClient {
         }
 
         return requestBuilder.build();
+    }
+
+    public static void cleanup() {
+        client.shutdownNow();
+        client.close();
     }
 }

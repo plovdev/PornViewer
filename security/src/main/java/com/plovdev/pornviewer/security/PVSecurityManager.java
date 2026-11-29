@@ -20,7 +20,7 @@ public class PVSecurityManager {
     private PVSecurityManager() {
     }
 
-    public synchronized static void initSecurity() {
+    public synchronized static void init() {
         if (!isInited.get()) {
             KeysManagerImpl.initKeysManager();
             KEYS_MANAGER.initKeysIfNotExist();

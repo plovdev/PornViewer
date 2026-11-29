@@ -1,13 +1,11 @@
 package com.plovdev.pornviewer.server;
 
-import com.plovdev.pornviewer.core.events.GlobalEventManager;
-import com.plovdev.pornviewer.core.events.ServerChannelEvent;
 import com.plovdev.pornviewer.core.utils.Globals;
 import com.plovdev.pornviewer.server.exceptions.PornViewerServerException;
 import com.plovdev.pornviewer.server.handlers.AppInfoHandler;
 import com.plovdev.pornviewer.server.handlers.ExportHandler;
-import com.plovdev.pornviewer.server.handlers.plugins.PluginsHandler;
 import com.plovdev.pornviewer.server.handlers.WatchHandler;
+import com.plovdev.pornviewer.server.handlers.plugins.PluginsHandler;
 import com.plovdev.pornviewer.services.files.ConfigReader;
 import com.sun.net.httpserver.HttpServer;
 import org.slf4j.Logger;
@@ -89,7 +87,6 @@ public class PornViewerServer {
             try {
                 server.start();
                 log.info("PornViewer local server started...");
-                GlobalEventManager.broadcastEvent(new ServerChannelEvent(ServerChannelEvent.ServerEventType.SERVER_STARTED));
             } catch (Exception e) {
                 isServerStarted.set(false);
                 throw new PornViewerServerException("Unable to start server", e);
@@ -101,7 +98,6 @@ public class PornViewerServer {
         if (isServerStarted.compareAndSet(true, false)) {
             server.stop(stopDelay);
             log.info("PornViewer local server stopped...");
-            GlobalEventManager.broadcastEvent(new ServerChannelEvent(ServerChannelEvent.ServerEventType.SERVER_STOPPED));
         }
     }
 }

@@ -12,12 +12,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class Globals {
+    private static final Logger log = LoggerFactory.getLogger(Globals.class);
     public static final Charset DEFAULT_CHARSET = StandardCharsets.UTF_8;
     public static final ExecutorService VIRTUAL_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
     private static final List<Runnable> SHUTDOWN_HOOKS = new CopyOnWriteArrayList<>();
 
     public static final UUID APP_ACCESS_TOKEN = UUID.randomUUID();
-    private static final Logger log = LoggerFactory.getLogger(Globals.class);
 
     static {
         Runtime.getRuntime().addShutdownHook(new Thread(VIRTUAL_EXECUTOR::close));

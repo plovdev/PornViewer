@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 
 public class SettingsInitializer implements AppInitializer {
     private static final Logger log = LoggerFactory.getLogger("CLEAR");
+    private final SettingsManager settingsManager = SettingsManager.getInstance();
 
     @Override
     public InitType getInitType() {
@@ -16,6 +17,11 @@ public class SettingsInitializer implements AppInitializer {
     @Override
     public void initialize() {
         log.info(ConfigReader.loadAppInfo().toString());
-        SettingsManager.getInstance().init();
+        settingsManager.init();
+    }
+
+    @Override
+    public void cleanup() {
+        settingsManager.saveAppSettings();
     }
 }

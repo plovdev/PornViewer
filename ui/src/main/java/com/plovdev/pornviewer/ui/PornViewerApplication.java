@@ -52,7 +52,6 @@ public class PornViewerApplication extends Application {
 
     @Override
     public void stop() {
-        SETTINGS.saveAppSettings();
         //TODO: cleanup
     }
 }

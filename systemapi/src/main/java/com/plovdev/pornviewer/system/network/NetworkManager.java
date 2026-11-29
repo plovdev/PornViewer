@@ -69,7 +69,7 @@ public final class NetworkManager {
         }
     }
 
-    public static void cleanup() {
+    public synchronized static void cleanup() {
         if (IS_INITED.compareAndSet(true, false)) {
             try {
                 LAST_STATUS.set(null);
@@ -82,11 +82,6 @@ public final class NetworkManager {
 
     private static void onNetworkChanged(boolean hasInterface) {
         Globals.executeVirtual(() -> {
-            Boolean prevStatus = LAST_STATUS.getAndSet(hasInterface);
-            if (prevStatus != null && prevStatus == hasInterface) {
-                return;
-            }
-
             boolean hasInternet = hasInterface;
             log.info("Has network interface: {}", hasInternet);
 
@@ -94,6 +89,10 @@ public final class NetworkManager {
                 hasInternet = InternetConnectionChecker.pingInternet();
             }
 
+            Boolean prevStatus = LAST_STATUS.getAndSet(hasInternet);
+            if (prevStatus != null && prevStatus == hasInternet) {
+                return;
+            }
             GlobalEventManager.broadcastEvent(new InternetChangedEvent(hasInternet));
         });
     }

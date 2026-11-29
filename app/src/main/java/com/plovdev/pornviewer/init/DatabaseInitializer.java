@@ -10,6 +10,11 @@ public class DatabaseInitializer implements AppInitializer {
 
     @Override
     public void initialize() {
-        SecureDB.initDB();
+        SecureDB.init();
+    }
+
+    @Override
+    public void cleanup() {
+        SecureDB.cleanup();
     }
 }

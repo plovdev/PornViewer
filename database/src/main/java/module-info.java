@@ -6,6 +6,7 @@ module database {
     requires security;
     requires services;
     requires io.github.willena.sqlitejdbc;
+    requires org.jetbrains.annotations;
 
     exports com.plovdev.pornviewer.database.exceptions;
     exports com.plovdev.pornviewer.database.tables;

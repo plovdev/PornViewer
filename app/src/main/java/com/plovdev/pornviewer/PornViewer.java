@@ -25,12 +25,13 @@ public class PornViewer {
         GlobalEventManager.registerListener(handler);
 
         InitializerManager manager = new InitializerManager();
-        manager.addAppInitializator(new FilesInitializer());
-        manager.addAppInitializator(new SecurityInitializer());
-        manager.addAppInitializator(new SettingsInitializer());
-        manager.addAppInitializator(new DatabaseInitializer());
-        manager.addAppInitializator(new ServerInitializer());
-        manager.addAppInitializator(new CommonInitializer());
+        manager.addAppInitializer(new FilesInitializer());
+        manager.addAppInitializer(new SecurityInitializer());
+        manager.addAppInitializer(new SettingsInitializer());
+        manager.addAppInitializer(new DatabaseInitializer());
+        manager.addAppInitializer(new ServerInitializer());
+        manager.addAppInitializer(new CommonInitializer());
+
         manager.setListener(handler::onNextInitStep);
         manager.initializeApplication();
     }

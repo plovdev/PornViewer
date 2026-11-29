@@ -22,7 +22,7 @@ public final class NativeLibraryUnpacker {
 
     public static @NonNull Path unpackLib(String baseName) {
         try {
-            String libName = getLibName(baseName);
+            String libName = System.mapLibraryName(baseName);
             log.debug("Unpacking native lib: {}", libName);
 
             Path tempLibPath = createTempLib(libName);
@@ -37,13 +37,13 @@ public final class NativeLibraryUnpacker {
 
     private static Path createTempLib(String name) throws IOException {
         String unpackPath = System.getProperty("java.io.tmpdir") + File.separator;
-        return Files.createTempFile(Path.of(unpackPath), "audiosnd_", name);
+        return Files.createTempFile(Path.of(unpackPath), null, name);
     }
 
     private static void configurateLib(@NonNull Path path) {
         File file = path.toFile();
         file.deleteOnExit();
-        log.debug("Can executable: {}", file.setExecutable(true, true));
+        log.trace("Can executable: {}", file.setExecutable(true, true));
     }
 
     private static void extractLib(Path tempLibPath, String libName) {
@@ -52,18 +52,6 @@ public final class NativeLibraryUnpacker {
             log.debug("Native lib unpacked to {}", tempLibPath);
         } catch (Exception e) {
             throw new RuntimeException("Cann't unpack native library: ", e);
-        }
-    }
-
-    private static @NonNull String getLibName(String baseLib) {
-        String osName = System.getProperty("os.name").trim().toLowerCase();
-        log.debug("OS name: {}", osName);
-        if (osName.contains("win")) {
-            return baseLib + ".dll";
-        } else if (osName.contains("mac")) {
-            return "lib" + baseLib + ".dylib";
-        } else {
-            return baseLib + ".so";
         }
     }
 }

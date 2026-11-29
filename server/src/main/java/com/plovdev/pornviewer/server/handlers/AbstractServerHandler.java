@@ -1,5 +1,6 @@
 package com.plovdev.pornviewer.server.handlers;
 
+import com.plovdev.pornviewer.core.errorapi.ErrorPusher;
 import com.plovdev.pornviewer.core.http.HttpMethod;
 import com.plovdev.pornviewer.core.http.HttpUtils;
 import com.plovdev.pornviewer.core.utils.Globals;
@@ -33,7 +34,6 @@ public abstract class AbstractServerHandler implements HttpHandler {
             if (!getSupportedMethods().contains(method)) {
                 log.warn("Method {} not allowed here", method);
                 ServerSendsUtils.send405(exchange);
-                exchange.close();
                 return;
             }
 
@@ -43,7 +43,6 @@ public abstract class AbstractServerHandler implements HttpHandler {
                 if (authorization == null || authorization.isBlank()) {
                     log.warn("Authorization is empty.");
                     ServerSendsUtils.send401(exchange);
-                    exchange.close();
                 } else {
                     UUID authToken = UUID.fromString(authorization);
                     if (Globals.APP_ACCESS_TOKEN.equals(authToken)) {
@@ -61,21 +60,21 @@ public abstract class AbstractServerHandler implements HttpHandler {
                         // REQUEST HANDLER
                     } else {
                         ServerSendsUtils.send403(exchange);
-                        exchange.close();
                     }
                 }
             } else {
                 ServerSendsUtils.send401(exchange);
-                exchange.close();
             }
         } catch (Exception e) {
             log.error("Error process request: ", e);
+            ErrorPusher.warning("Server can't process request", e);
             try {
                 ServerSendsUtils.send500(exchange);
-                exchange.close();
             } catch (IOException ex) {
                 throw new PornViewerServerException(ex);
             }
+        } finally {
+            exchange.close();
         }
     }
 

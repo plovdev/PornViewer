@@ -12,57 +12,91 @@ import java.util.List;
  */
 public class InitializerManager {
     private static final Logger log = LoggerFactory.getLogger(InitializerManager.class);
-    private final List<AppInitializer> initializators;
-    private InitializatorListener listener;
+    private final List<AppInitializer> initializers;
+    private volatile boolean isInitialized;
+    private InitializerListener listener;
 
     public InitializerManager() {
-        initializators = new ArrayList<>();
+        initializers = new ArrayList<>();
     }
 
-    public void addAppInitializator(AppInitializer init) {
-        initializators.add(init);
+    public void addAppInitializer(AppInitializer init) {
+        checkInited();
+        initializers.add(init);
     }
 
-    public void removeAppInitializator(AppInitializer init) {
-        initializators.remove(init);
+    public void removeAppInitializer(AppInitializer init) {
+        checkInited();
+        initializers.remove(init);
     }
 
     public void initializeApplication() {
-        if (initializators.isEmpty()) {
-            log.warn("App initializators are empty");
-            return;
-        }
-        if (listener == null) {
-            log.warn("Listener is null");
-            listener = (result, value) -> {
-            };
-        }
-
-        int totalValue = 0;
-        try {
-            int percent = 100 / initializators.size(); // деление без floa point для того чтобы в конце finish мог закончить status bar
-            for (AppInitializer initializator : initializators) {
-                InitType result = initializator.getInitType();
-                listener.onInit(result, totalValue);
-                log.info(result.getMessage());
-                initializator.initialize();
-                totalValue += percent;
+        if (!isInitialized) {
+            if (initializers.isEmpty()) {
+                log.warn("App initializers are empty");
+                return;
+            }
+            if (listener == null) {
+                log.warn("Listener is null");
+                listener = (result, value) -> {
+                };
             }
 
-            log.info("Initialization finished");
-            listener.onInit(InitType.FINISH, 100); // Обновляем до finish в любом случае, чтобы выглядело что что то еще инициализируется.
-        } catch (Exception e) {
-            log.error("Error initialize app: ", e);
-            listener.onInit(InitType.ERROR, totalValue);
-            throw e; // drop app if error occured while initializing
+            int totalValue = 0;
+            try {
+                int percent = 100 / initializers.size(); // деление без float point для того чтобы в конце finish мог закончить status bar
+                for (AppInitializer initializator : initializers) {
+                    InitType result = initializator.getInitType();
+                    listener.onInit(result, totalValue);
+                    log.info(result.getMessage());
+                    initializator.initialize();
+                    totalValue += percent;
+                }
+
+                listener.onInit(InitType.FINISH, 100); // Обновляем до finish в любом случае, чтобы выглядело что что то еще инициализируется.
+                isInitialized = true;
+                registerCleanup();
+
+                log.info("Initialization finished");
+            } catch (Exception e) {
+                log.error("Error initialize app: ", e);
+                listener.onInit(InitType.ERROR, totalValue);
+                throw e; // drop app if error occured while initializing
+            }
         }
     }
 
-    public InitializatorListener getListener() {
+    private void registerCleanup() {
+        Thread cleanupThread = new Thread(() -> {
+            if (isInitialized) {
+                for (AppInitializer initializer : initializers) {
+                    String name = initializer.getInitType().getName();
+                    try {
+                        log.info("Cleanup {}", name);
+                        initializer.cleanup();
+                    } catch (Exception e) {
+                        log.error("Error cleanup initializer {}, skip.", name);
+                    }
+                }
+                initializers.clear();
+                isInitialized = false;
+                log.info("Cleanup finished, exiting.");
+            }
+        }, "pv-cleanup-thread");
+        Runtime.getRuntime().addShutdownHook(cleanupThread);
+    }
+
+    private void checkInited() {
+        if (isInitialized) {
+            throw new IllegalStateException("Initializer manager already initialized");
+        }
+    }
+
+    public InitializerListener getListener() {
         return listener;
     }
 
-    public void setListener(InitializatorListener listener) {
+    public void setListener(InitializerListener listener) {
         this.listener = listener;
     }
 }

@@ -3,6 +3,7 @@ package com.plovdev.pornviewer.database.tables;
 import com.plovdev.pornviewer.core.models.app.VerifiedHash;
 import com.plovdev.pornviewer.database.SecureDB;
 import com.plovdev.pornviewer.database.exceptions.PVDataBaseException;
+import com.plovdev.pornviewer.database.tables.utils.DBUtils;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +26,7 @@ public class VerifiedHashes {
     private static final String SELECT_WHERE_HASH_ID = "SELECT * FROM verified_hashes WHERE hash_id = ?";
 
     static {
-        con = SecureDB.initCipherer();
+        con = SecureDB.initCipherer(DBUtils.createCleanupHook(con));
         createTable();
     }
 
@@ -140,7 +141,7 @@ public class VerifiedHashes {
     private synchronized static void checkConnection() {
         try {
             if (con.isClosed()) {
-                con = SecureDB.initCipherer();
+                con = SecureDB.initCipherer(null);
             }
         } catch (SQLException e) {
             log.error("Error re-init connection: ", e);

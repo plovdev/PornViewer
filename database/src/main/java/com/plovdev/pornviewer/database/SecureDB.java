@@ -14,13 +14,16 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public final class SecureDB {
     private static final Logger log = LoggerFactory.getLogger(SecureDB.class);
+    private static final List<Runnable> CLEANUP_HOOKS = new CopyOnWriteArrayList<>();
 
-    public static void initDB() {
-        try (Connection conn = initCipherer();
+    public static void init() {
+        try (Connection conn = initCipherer(null);
              Statement st = conn.createStatement()) {
             st.execute("SELECT count(*) FROM sqlite_master");
         } catch (SQLException e) {
@@ -28,7 +31,14 @@ public final class SecureDB {
         }
     }
 
-    public static @NonNull Connection initCipherer() {
+    /**
+     * Инициализирует подключение к зашифрованной базе данных.
+     *
+     * @param cleanup обработчик который вызовится при завершении приложения, чтобы закрыть соеденение.
+     *                Может быть null если соеденение закрывается сразу или когда уже есть ссылка на него.
+     * @return активное соеденение к базе данных.
+     */
+    public static @NonNull Connection initCipherer(Runnable cleanup) {
         byte[] password = PVSecurityManager.getPassword();
         Properties props = new Properties();
         try {
@@ -43,6 +53,9 @@ public final class SecureDB {
                 stmt.execute("PRAGMA journal_mode=WAL;");
                 stmt.execute("PRAGMA busy_timeout = 5000;");
             }
+            if (cleanup != null) {
+                CLEANUP_HOOKS.add(cleanup);
+            }
             return connection;
         } catch (ClassNotFoundException e) {
             throw new NotFoundException("org.sqlite.JDBC not found.", e);
@@ -52,6 +65,18 @@ public final class SecureDB {
         } finally {
             Arrays.fill(password, (byte) 0);
             props.remove("key");
+        }
+    }
+
+    public static void cleanup() {
+        if (!CLEANUP_HOOKS.isEmpty()) {
+            for (Runnable run : CLEANUP_HOOKS) {
+                try {
+                    run.run();
+                } catch (Exception e) {
+                    log.error("Error process database shutdown: ", e);
+                }
+            }
         }
     }
 }

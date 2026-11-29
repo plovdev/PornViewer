@@ -10,6 +10,6 @@ public class SecurityInitializer implements AppInitializer {
 
     @Override
     public void initialize() {
-        PVSecurityManager.initSecurity();
+        PVSecurityManager.init();
     }
 }
