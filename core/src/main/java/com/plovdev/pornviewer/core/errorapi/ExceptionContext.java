@@ -10,7 +10,6 @@ public record ExceptionContext(
         long usedMemoryBytes,
         long maxMemoryBytes
 ) {
-    private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 
     public static @NonNull ExceptionContext capture(Throwable error) {
         String moduleName = null;

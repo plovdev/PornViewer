@@ -19,8 +19,8 @@ public final class ExceptionManager {
 
     public static void init() {
         registerExceptionHandler(new LogExceptionHandler());
-        registerExceptionHandler(new DialogExceptionHandler());
         registerExceptionHandler(new CrashExceptionHandler());
+        registerExceptionHandler(new DialogExceptionHandler());
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> pushException(new ErrorNotify(ErrorNotify.ErrorType.AUTO, e.getMessage() == null ? "Uncaught exception handled" : e.getMessage(), e, Instant.now())));
     }
 

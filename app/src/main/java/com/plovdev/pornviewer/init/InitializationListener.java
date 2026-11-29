@@ -1,5 +1,6 @@
 package com.plovdev.pornviewer.init;
 
-public interface InitializerListener {
+@FunctionalInterface
+public interface InitializationListener {
     void onInit(InitType result, int value);
 }

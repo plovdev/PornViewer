@@ -3,7 +3,7 @@ package com.plovdev.pornviewer.core.exceptions;
 import com.plovdev.pornviewer.core.errorapi.ErrorNotify;
 
 public class NoInternetException extends RequestProviderException {
-    public static final String ERR_MESSAGE = "No Internet. Check your intenrent connection";
+    public static final String ERR_MESSAGE = "No Internet. Check your internet connection";
 
     public NoInternetException() {
         super(ERR_MESSAGE);

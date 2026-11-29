@@ -25,7 +25,7 @@ public class DialogExceptionHandler implements ExceptionHandler {
     @Override
     public void handle(@NonNull ErrorNotify notify, ExceptionContext context) {
         if (GraphicsEnvironment.isHeadless()) {
-            System.exit(1);
+            exit(notify);
             return;
         }
 
@@ -37,7 +37,8 @@ public class DialogExceptionHandler implements ExceptionHandler {
                 SwingUtilities.invokeAndWait(showDialog);
             }
         } catch (Exception e) {
-            System.exit(1);
+            System.err.println("Error show dialog: " + e.getMessage());
+            exit(notify);
         }
     }
 
@@ -46,7 +47,7 @@ public class DialogExceptionHandler implements ExceptionHandler {
         return () -> {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception ignored) {
+            } catch (Exception _) {
             }
 
             JPanel panel = new JPanel(new BorderLayout(0, 12));
@@ -72,7 +73,7 @@ public class DialogExceptionHandler implements ExceptionHandler {
                 log.error("Error to show message: ", e);
             }
 
-            System.exit(1);
+            exit(notify);
         };
     }
 
@@ -108,5 +109,11 @@ public class DialogExceptionHandler implements ExceptionHandler {
         StringWriter sw = new StringWriter();
         error.printStackTrace(new PrintWriter(sw));
         return sw.toString();
+    }
+
+    private void exit(@NonNull ErrorNotify notify) {
+        if (notify.type() == ErrorNotify.ErrorType.FATAL) {
+            System.exit(1);
+        }
     }
 }

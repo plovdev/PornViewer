@@ -1,5 +1,6 @@
 package com.plovdev.pornviewer.init;
 
+import com.plovdev.pornviewer.exceptions.PornViewerInitializationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,24 +11,29 @@ import java.util.List;
  * Application initializator manager.
  * Not thread safe
  */
-public class InitializerManager {
-    private static final Logger log = LoggerFactory.getLogger(InitializerManager.class);
+public class InitializationManager {
+    private static final Logger log = LoggerFactory.getLogger(InitializationManager.class);
     private final List<AppInitializer> initializers;
-    private volatile boolean isInitialized;
-    private InitializerListener listener;
+    private final List<AppInitializer> initialized;
 
-    public InitializerManager() {
+    private volatile boolean isInitialized;
+    private InitializationListener listener;
+
+    public InitializationManager() {
         initializers = new ArrayList<>();
+        initialized = new ArrayList<>();
     }
 
-    public void addAppInitializer(AppInitializer init) {
+    public InitializationManager addAppInitializer(AppInitializer init) {
         checkInited();
         initializers.add(init);
+        return this;
     }
 
-    public void removeAppInitializer(AppInitializer init) {
+    public InitializationManager removeAppInitializer(AppInitializer init) {
         checkInited();
         initializers.remove(init);
+        return this;
     }
 
     public void initializeApplication() {
@@ -51,6 +57,7 @@ public class InitializerManager {
                     listener.onInit(result, totalValue);
                     log.info(result.getMessage());
                     initializator.initialize();
+                    initialized.add(initializator);
                 }
 
                 listener.onInit(InitType.FINISH, 100); // Обновляем до finish в любом случае, чтобы выглядело что что то еще инициализируется.
@@ -61,7 +68,8 @@ public class InitializerManager {
             } catch (Exception e) {
                 log.error("Error initialize app: ", e);
                 listener.onInit(InitType.ERROR, totalValue);
-                throw e; // drop app if error occured while initializing
+                runCleanup();
+                throw new PornViewerInitializationException("Unable to initialize PornViewer", e); // break app if error occured while initializing
             }
         }
     }
@@ -69,21 +77,26 @@ public class InitializerManager {
     private void registerCleanup() {
         Thread cleanupThread = new Thread(() -> {
             if (isInitialized) {
-                for (AppInitializer initializer : initializers) {
-                    String name = initializer.getInitType().getName();
-                    try {
-                        log.info("Cleanup {}", name);
-                        initializer.cleanup();
-                    } catch (Exception e) {
-                        log.error("Error cleanup initializer {}, skip.", name);
-                    }
-                }
-                initializers.clear();
-                isInitialized = false;
-                log.info("Cleanup finished, exiting.");
+                runCleanup();
             }
         }, "pv-cleanup-thread");
         Runtime.getRuntime().addShutdownHook(cleanupThread);
+    }
+
+    private void runCleanup() {
+        for (AppInitializer initializer : initialized.reversed()) {
+            String name = initializer.getInitType().getName();
+            try {
+                log.info("Cleanup {}", name);
+                initializer.cleanup();
+            } catch (Exception e) {
+                log.error("Error cleanup initializer {}, skip.", name, e);
+            }
+        }
+        initializers.clear();
+        initialized.clear();
+        isInitialized = false;
+        log.info("Cleanup finished, exiting.");
     }
 
     private void checkInited() {
@@ -92,11 +105,12 @@ public class InitializerManager {
         }
     }
 
-    public InitializerListener getListener() {
+    public InitializationListener getListener() {
         return listener;
     }
 
-    public void setListener(InitializerListener listener) {
+    public InitializationManager setListener(InitializationListener listener) {
         this.listener = listener;
+        return this;
     }
 }

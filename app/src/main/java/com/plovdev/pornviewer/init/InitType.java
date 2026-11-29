@@ -8,7 +8,7 @@ public enum InitType {
     INIT_DATABASE("Initializing databases...", "database"),
     INIT_SERVER("Preparing server...", "server"),
     INIT_COMMON("Final initialization...", "common"),
-    ERROR("Initializing error, check logs", "error"),
+    ERROR("Initialization error, check logs", "error"),
     FINISH("Finish", "finish");
 
     private final String message;

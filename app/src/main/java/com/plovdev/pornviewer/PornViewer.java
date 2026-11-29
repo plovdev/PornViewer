@@ -24,15 +24,14 @@ public class PornViewer {
     private static void setupAppInitializer(SplashScreenHandler handler) {
         GlobalEventManager.registerListener(handler);
 
-        InitializerManager manager = new InitializerManager();
-        manager.addAppInitializer(new FilesInitializer());
-        manager.addAppInitializer(new SecurityInitializer());
-        manager.addAppInitializer(new SettingsInitializer());
-        manager.addAppInitializer(new DatabaseInitializer());
-        manager.addAppInitializer(new ServerInitializer());
-        manager.addAppInitializer(new CommonInitializer());
-
-        manager.setListener(handler::onNextInitStep);
-        manager.initializeApplication();
+        new InitializationManager()
+                .addAppInitializer(new FilesInitializer())
+                .addAppInitializer(new SecurityInitializer())
+                .addAppInitializer(new SettingsInitializer())
+                .addAppInitializer(new DatabaseInitializer())
+                .addAppInitializer(new ServerInitializer())
+                .addAppInitializer(new CommonInitializer())
+                .setListener(handler::onNextInitStep)
+                .initializeApplication();
     }
 }
