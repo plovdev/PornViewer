@@ -70,7 +70,7 @@ public class RetryableRequestProvider implements PornRequestProvider {
                     throw nie; // No internet, no availability to requests
                 }
 
-                log.warn("Retry {}/{} for request", i + 1, retryCount);
+                log.warn("Retry {}/{} for request: ", i + 1, retryCount, e);
                 Globals.sleep(httpConfig.retryDelay());
 
                 if (policy == RetryPolicy.ON_NON_SUCCESS) {

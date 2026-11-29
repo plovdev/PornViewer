@@ -12,6 +12,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LoadState;
+import org.luaj.vm2.LuaTable;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.compiler.LuaC;
 import org.luaj.vm2.lib.StringLib;
@@ -28,6 +29,10 @@ public final class ScriptEngineExecutor {
     private final Globals globals = new Globals();
 
     public ScriptEngineExecutor(@NonNull PVVAHost host) {
+        LuaTable pkg = new LuaTable();
+        pkg.set("loaded", new LuaTable());
+        globals.set("package", pkg);
+
         globals.load(new SafeJseBaseLib());
         globals.load(new StringLib());
         globals.load(new TableLib());
