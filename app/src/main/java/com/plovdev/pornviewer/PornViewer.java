@@ -10,18 +10,18 @@ import org.slf4j.LoggerFactory;
 
 public class PornViewer {
     private static final Logger log = LoggerFactory.getLogger(PornViewer.class);
+    private static final SplashScreenHandler handler = new SplashScreenHandler();
 
     static void main(String[] args) {
+        handler.onNextInitStep(InitType.START, 0);
         log.info("Starting application");
-        ExceptionManager.init();
 
-        setupAppInitializer();
+        ExceptionManager.init();
+        setupAppInitializer(handler);
         Application.launch(PornViewerApplication.class, args);
     }
 
-    private static void setupAppInitializer() {
-        SplashScreenHandler handler = new SplashScreenHandler();
-        handler.onNextInitStep(InitType.START, 0);
+    private static void setupAppInitializer(SplashScreenHandler handler) {
         GlobalEventManager.registerListener(handler);
 
         InitializerManager manager = new InitializerManager();

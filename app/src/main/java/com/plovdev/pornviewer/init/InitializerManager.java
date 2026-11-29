@@ -46,11 +46,11 @@ public class InitializerManager {
             try {
                 int percent = 100 / initializers.size(); // деление без float point для того чтобы в конце finish мог закончить status bar
                 for (AppInitializer initializator : initializers) {
+                    totalValue += percent;
                     InitType result = initializator.getInitType();
                     listener.onInit(result, totalValue);
                     log.info(result.getMessage());
                     initializator.initialize();
-                    totalValue += percent;
                 }
 
                 listener.onInit(InitType.FINISH, 100); // Обновляем до finish в любом случае, чтобы выглядело что что то еще инициализируется.

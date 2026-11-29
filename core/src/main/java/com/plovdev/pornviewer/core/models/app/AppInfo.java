@@ -19,12 +19,12 @@ public record AppInfo(String appName,
     public @NonNull String toString() {
         return String.format("""
                 ==============================================
-                  %s-%s(%s)
-                  %s. Built at %s
+                  %s %s(%s)
+                  Built at %s
                 
                   Powered by %s
                   Copyright: %s
                 ==============================================
-                """, appName, version, pvId, buildId, buildDate.format(BUILD_DATE_FORMATTER_TOSTR), vendor, copyright);
+                """, appName, version, buildId, buildDate.format(BUILD_DATE_FORMATTER_TOSTR), vendor, copyright);
     }
 }
