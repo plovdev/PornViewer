@@ -26,7 +26,7 @@ public class VerifiedHashes {
     private static final String SELECT_WHERE_HASH_ID = "SELECT * FROM verified_hashes WHERE hash_id = ?";
 
     static {
-        con = SecureDB.initCipherer(DBUtils.createCleanupHook(con));
+        con = SecureDB.createConnection(DBUtils.createCleanupHook(() -> con));
         createTable();
     }
 
@@ -35,7 +35,7 @@ public class VerifiedHashes {
             statement.executeUpdate(CREATE_IF_NOT_EXISTS);
         } catch (SQLException e) {
             log.error("Error to create verified hashes table: ", e);
-            throw new PVDataBaseException("Error to create verified hashes table");
+            throw new PVDataBaseException("Error to create verified hashes table", e);
         }
     }
 
@@ -45,7 +45,7 @@ public class VerifiedHashes {
             stt.executeUpdate(DROP_TABLE);
         } catch (SQLException e) {
             log.error("Error to drop verified hashes table: ", e);
-            throw new PVDataBaseException("Error to drop verified hashes table");
+            throw new PVDataBaseException("Error to drop verified hashes table", e);
         }
     }
 
@@ -141,7 +141,7 @@ public class VerifiedHashes {
     private synchronized static void checkConnection() {
         try {
             if (con.isClosed()) {
-                con = SecureDB.initCipherer(null);
+                con = SecureDB.createConnection(null);
             }
         } catch (SQLException e) {
             log.error("Error re-init connection: ", e);

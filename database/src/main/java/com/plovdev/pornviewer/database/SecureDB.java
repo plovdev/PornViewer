@@ -23,11 +23,12 @@ public final class SecureDB {
     private static final List<Runnable> CLEANUP_HOOKS = new CopyOnWriteArrayList<>();
 
     public static void init() {
-        try (Connection conn = initCipherer(null);
+        try (Connection conn = createConnection(null);
              Statement st = conn.createStatement()) {
             st.execute("SELECT count(*) FROM sqlite_master");
         } catch (SQLException e) {
             log.error("Error to execute initiliaze request to db: ", e);
+            throw new PVDataBaseException("Unable initialize database", e);
         }
     }
 
@@ -38,7 +39,7 @@ public final class SecureDB {
      *                Может быть null если соеденение закрывается сразу или когда уже есть ссылка на него.
      * @return активное соеденение к базе данных.
      */
-    public static @NonNull Connection initCipherer(Runnable cleanup) {
+    public static @NonNull Connection createConnection(Runnable cleanup) {
         byte[] password = PVSecurityManager.getPassword();
         Properties props = new Properties();
         try {
@@ -77,6 +78,7 @@ public final class SecureDB {
                     log.error("Error process database shutdown: ", e);
                 }
             }
+            CLEANUP_HOOKS.clear();
         }
     }
 }

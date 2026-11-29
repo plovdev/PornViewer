@@ -72,7 +72,7 @@ public final class PornClientImpl implements PornClient {
         this.resourceConfig = host.resourceConfig();
         this.checker = new PVVAResourceChecker(resourceConfig);
         this.baseUrl = new AtomicReference<>(resourceConfig.baseUrl());
-        this.scriptEngine = new ScriptEngineExecutor(host.mainParser());
+        this.scriptEngine = new ScriptEngineExecutor(host);
     }
 
     private @NonNull PornRequestProvider createProvider(@NonNull HttpConfig config) {

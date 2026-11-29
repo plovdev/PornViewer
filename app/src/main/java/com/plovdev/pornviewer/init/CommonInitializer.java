@@ -1,6 +1,7 @@
 package com.plovdev.pornviewer.init;
 
 import com.plovdev.pornviewer.core.http.InternalHttpClient;
+import com.plovdev.pornviewer.core.utils.Globals;
 import com.plovdev.pornviewer.pvvasupport.loading.PVVALoaderManager;
 import com.plovdev.pornviewer.system.network.NetworkManager;
 import org.plovdev.pvva.plugins.PVVAHostProviderManager;
@@ -21,5 +22,6 @@ public class CommonInitializer implements AppInitializer {
     public void cleanup() {
         NetworkManager.cleanup();
         InternalHttpClient.cleanup();
+        Globals.cleanup();
     }
 }

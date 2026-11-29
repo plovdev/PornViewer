@@ -8,11 +8,17 @@ import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.lib.OneArgFunction;
 import org.luaj.vm2.lib.TwoArgFunction;
 import org.luaj.vm2.lib.ZeroArgFunction;
+import org.plovdev.pvva.models.PVVAHost;
 
 import java.time.Duration;
 import java.util.UUID;
 
 public class PornViewerLib extends TwoArgFunction {
+    private final PVVAHost host;
+    public PornViewerLib(PVVAHost host) {
+        this.host = host;
+    }
+
     @Override
     public LuaValue call(LuaValue luaValue, @NonNull LuaValue env) {
         LuaValue library = new LuaTable();

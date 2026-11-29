@@ -19,17 +19,6 @@ public final class Globals {
 
     public static final UUID APP_ACCESS_TOKEN = UUID.randomUUID();
 
-    static {
-        Runtime.getRuntime().addShutdownHook(new Thread(VIRTUAL_EXECUTOR::close));
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> SHUTDOWN_HOOKS.forEach((hook) -> {
-            try {
-                hook.run();
-            } catch (Exception e) {
-                log.error("Error when cleanup hook: ", e);
-            }
-        })));
-    }
-
     private Globals() {
         throw new UnsupportedOperationException();
     }
@@ -53,5 +42,16 @@ public final class Globals {
 
     public static void executeVirtual(Runnable run) {
         VIRTUAL_EXECUTOR.execute(run);
+    }
+
+    public static void cleanup() {
+        VIRTUAL_EXECUTOR.close();
+        for (Runnable run : SHUTDOWN_HOOKS) {
+            try {
+                run.run();
+            } catch (Exception e) {
+                log.error("Error when cleanup hook: ", e);
+            }
+        }
     }
 }

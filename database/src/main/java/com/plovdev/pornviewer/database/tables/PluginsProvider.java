@@ -26,7 +26,7 @@ public class PluginsProvider {
     private static final String SELECT_WHERE_PLUGIN_ID = "SELECT * FROM plugins WHERE system_plugin_id = ?";
 
     static {
-        con = SecureDB.initCipherer(DBUtils.createCleanupHook(con));
+        con = SecureDB.createConnection(DBUtils.createCleanupHook(() -> con));
         createTable();
     }
 
@@ -191,7 +191,7 @@ public class PluginsProvider {
     private synchronized static void checkConnection() {
         try {
             if (con.isClosed()) {
-                con = SecureDB.initCipherer(null);
+                con = SecureDB.createConnection(null);
             }
         } catch (SQLException e) {
             log.error("Error re-init connection: ", e);

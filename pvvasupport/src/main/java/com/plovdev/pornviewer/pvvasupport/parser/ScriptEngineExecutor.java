@@ -6,22 +6,17 @@ import com.plovdev.pornviewer.core.models.porn.FullVideoInfo;
 import com.plovdev.pornviewer.core.models.porn.ModelInfo;
 import com.plovdev.pornviewer.core.models.porn.ShortVideoInfo;
 import com.plovdev.pornviewer.pvvasupport.exceptions.ScriptExecutionException;
-import com.plovdev.pornviewer.pvvasupport.parser.lualibs.HashLib;
-import com.plovdev.pornviewer.pvvasupport.parser.lualibs.HtmlLib;
-import com.plovdev.pornviewer.pvvasupport.parser.lualibs.JsonLib;
-import com.plovdev.pornviewer.pvvasupport.parser.lualibs.PornViewerLib;
+import com.plovdev.pornviewer.pvvasupport.parser.lualibs.*;
 import com.plovdev.pornviewer.services.json.JSONSerializer;
-import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LoadState;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.compiler.LuaC;
-import org.luaj.vm2.lib.PackageLib;
 import org.luaj.vm2.lib.StringLib;
 import org.luaj.vm2.lib.TableLib;
-import org.luaj.vm2.lib.jse.JseBaseLib;
+import org.plovdev.pvva.models.PVVAHost;
 import org.plovdev.pvva.models.parsers.MainParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,26 +25,23 @@ import java.util.List;
 
 public final class ScriptEngineExecutor {
     private static final Logger log = LoggerFactory.getLogger(ScriptEngineExecutor.class);
-    private static final Globals GLOBALS = new Globals();
+    private final Globals globals = new Globals();
 
-    static {
-        GLOBALS.load(new JseBaseLib());
-        GLOBALS.load(new PackageLib());
-        GLOBALS.load(new StringLib());
-        GLOBALS.load(new TableLib());
-        GLOBALS.load(new HtmlLib());
-        GLOBALS.load(new JsonLib());
-        GLOBALS.load(new HashLib());
-        GLOBALS.load(new PornViewerLib());
+    public ScriptEngineExecutor(@NonNull PVVAHost host) {
+        globals.load(new SafeJseBaseLib());
+        globals.load(new StringLib());
+        globals.load(new TableLib());
+        globals.load(new HtmlLib());
+        globals.load(new JsonLib());
+        globals.load(new HashLib());
+        globals.load(new PornViewerLib(host));
 
-        LoadState.install(GLOBALS);
-        LuaC.install(GLOBALS);
-    }
+        LoadState.install(globals);
+        LuaC.install(globals);
 
-    @Contract(pure = true)
-    public ScriptEngineExecutor(@NonNull MainParser parser) {
+        MainParser parser = host.mainParser();
         String scriptCode = parser.rawScript();
-        LuaValue chunk = GLOBALS.load(scriptCode, "script");
+        LuaValue chunk = globals.load(scriptCode, "script");
         if (chunk.isnil() || !chunk.isfunction()) {
             throw new RuntimeException("Failed to load Lua script");
         }
@@ -76,8 +68,8 @@ public final class ScriptEngineExecutor {
      * @param inputData input page (HTML, JSON, XML, raw string) to parsing
      * @return serialized JSON of required object dto.
      */
-    public @Nullable String execute(String method, String inputData) throws NoSuchMethodException {
-        LuaValue func = GLOBALS.get(method);
+    public synchronized @Nullable String execute(String method, String inputData) throws NoSuchMethodException {
+        LuaValue func = globals.get(method);
         if (func.isnil()) {
             throw new NoSuchMethodException("Function '" + method + "' not found in Lua script");
         }
