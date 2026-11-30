@@ -7,6 +7,7 @@ import com.plovdev.pornviewer.core.exceptions.VideoDownloadingError;
 import com.plovdev.pornviewer.core.http.PornRequest;
 import com.plovdev.pornviewer.core.models.porn.FullVideoInfo;
 import com.plovdev.pornviewer.core.models.video.DownloadedVideoInfo;
+import com.plovdev.pornviewer.core.utils.Globals;
 import com.plovdev.pornviewer.http.providers.PornRequestProvider;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoChunk;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoHeader;
@@ -67,7 +68,7 @@ public class PornDownloader {
                 log.error("Error to download video: ", e);
                 throw new VideoDownloadingError("Error to download video: ", e);
             }
-        });
+        }, Globals.VIRTUAL_EXECUTOR);
     }
 
     private @NonNull VideoHeader prepareAndWriteHeader(@NonNull PVVFWriter writer, long videSize) {
