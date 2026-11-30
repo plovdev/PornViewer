@@ -3,6 +3,7 @@ package com.plovdev.pornviewer;
 import com.plovdev.pornviewer.core.errorapi.ExceptionManager;
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
 import com.plovdev.pornviewer.init.*;
+import com.plovdev.pornviewer.system.protect.PornViewerProtectionManager;
 import com.plovdev.pornviewer.ui.PornViewerApplication;
 import javafx.application.Application;
 import org.slf4j.Logger;
@@ -13,6 +14,13 @@ public class PornViewer {
     private static final SplashScreenHandler handler = new SplashScreenHandler();
 
     static void main(String[] args) {
+        /*
+        Этот код будет перемещен в отдельный лаунчер запуска приложения
+         */
+        {
+            PornViewerProtectionManager.setupProtection();
+        }
+
         handler.onNextInitStep(InitType.START, 0);
         log.info("Starting application");
 

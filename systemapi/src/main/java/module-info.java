@@ -3,8 +3,10 @@ module systemapi {
     requires org.jspecify;
     requires org.slf4j;
     requires eda;
+    requires java.desktop;
 
     exports com.plovdev.pornviewer.system.exceptions;
     exports com.plovdev.pornviewer.system.events;
     exports com.plovdev.pornviewer.system.network;
+    exports com.plovdev.pornviewer.system.protect;
 }
