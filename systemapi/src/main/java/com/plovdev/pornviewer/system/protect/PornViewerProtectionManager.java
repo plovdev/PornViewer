@@ -15,7 +15,7 @@ public final class PornViewerProtectionManager {
             if (osName.contains("mac") || osName.equals("darwin")) {
                 MacOSProtector.enableProtection();
             } else if (osName.contains("win")) {
-
+                WindowsProtector.enableProtection();
             }
         }
     }

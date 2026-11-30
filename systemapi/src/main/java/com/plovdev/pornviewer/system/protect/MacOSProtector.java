@@ -20,6 +20,7 @@ import static java.lang.foreign.MemorySegment.NULL;
 import static java.lang.foreign.ValueLayout.*;
 
 public final class MacOSProtector {
+    private static final Logger log = LoggerFactory.getLogger(MacOSProtector.class);
     private static final ScheduledExecutorService CHECKING_EXECUTOR = Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform().daemon().name("macos-app-protector").factory());
 
     private static final MethodHandle PTRACE = findFunction("ptrace", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, JAVA_INT));
@@ -42,7 +43,6 @@ public final class MacOSProtector {
     private static final VarHandle LIMIT_MAX = createVarHandle(RLIMIT, "rlim_max");
     private static final MethodHandle SETR_LIMIT = findFunction("setrlimit", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS));
     private static final int DENY_ATTACH = (1 << 5) - 1;
-    private static final Logger log = LoggerFactory.getLogger(MacOSProtector.class);
 
     private MacOSProtector() {
         throw new UnsupportedOperationException();
@@ -65,8 +65,6 @@ public final class MacOSProtector {
             if (isDebugged) {
                 log.error("Application has been debugging");
                 Runtime.getRuntime().halt(45);
-            } else {
-                ptrace();
             }
 
         }, 30, 30, TimeUnit.SECONDS);

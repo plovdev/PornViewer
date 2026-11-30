@@ -80,10 +80,10 @@ public final class NetworkManager {
         }
     }
 
+    @SuppressWarnings("unused")
     private static void onNetworkChanged(boolean hasInterface) {
         Globals.executeVirtual(() -> {
             boolean hasInternet = hasInterface;
-            log.info("Has network interface: {}", hasInternet);
 
             if (hasInternet) {
                 hasInternet = InternetConnectionChecker.pingInternet();
@@ -93,6 +93,7 @@ public final class NetworkManager {
             if (prevStatus != null && prevStatus == hasInternet) {
                 return;
             }
+            log.info("Has network interface: {}", hasInternet);
             GlobalEventManager.broadcastEvent(new InternetChangedEvent(hasInternet));
         });
     }
