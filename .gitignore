@@ -10,6 +10,9 @@ testdata/
 *.iml
 *.ipr
 
+PornViewer 2
+PornViewer 2/**
+
 **/dependency-reduced-pom.xml
 **/.flattened-pom.xml
 
