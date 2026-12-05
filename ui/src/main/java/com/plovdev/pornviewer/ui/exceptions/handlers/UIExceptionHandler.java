@@ -5,6 +5,8 @@ import com.plovdev.pornviewer.core.errorapi.ExceptionContext;
 import com.plovdev.pornviewer.core.errorapi.ExceptionHandler;
 import com.plovdev.pornviewer.ui.alerts.Toast;
 import com.plovdev.pornviewer.ui.alerts.ToastManager;
+import com.plovdev.pornviewer.ui.notifies.Notify;
+import com.plovdev.pornviewer.ui.notifies.NotifyManager;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +27,7 @@ public class UIExceptionHandler implements ExceptionHandler {
         if (notify.type() == ErrorNotify.ErrorType.ALERT) {
             ToastManager.showToast(new Toast(notify.message()));
         } else {
-            // TODO: show alert
+            NotifyManager.sendNotify(new Notify(Notify.NotifyType.WARN, context.callerClassName(), notify.message()));
         }
     }
 }
