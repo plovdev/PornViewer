@@ -16,6 +16,7 @@ import java.lang.foreign.SymbolLookup;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -25,7 +26,8 @@ import static java.lang.foreign.ValueLayout.JAVA_BOOLEAN;
 
 public final class NetworkManager {
     private static final Logger log = LoggerFactory.getLogger(NetworkManager.class);
-    private static final SymbolLookup NETWORK_LOOKUP = SymbolLookup.libraryLookup(NativeLibraryUnpacker.unpackLib("network"), ARENA);
+    private static final Path NETWORK_LIB = NativeLibraryUnpacker.unpackLib("network");
+    private static final SymbolLookup NETWORK_LOOKUP = SymbolLookup.libraryLookup(NETWORK_LIB, ARENA);
 
     private static final MethodHandle NET_INIT = findFunction("net_monitor_init", NETWORK_LOOKUP, FunctionDescriptor.of(JAVA_BOOLEAN));
     private static final MethodHandle NET_REGISTER = findFunction("net_monitor_register_listener", NETWORK_LOOKUP, FunctionDescriptor.ofVoid(ADDRESS));

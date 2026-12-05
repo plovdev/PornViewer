@@ -6,6 +6,7 @@ import com.plovdev.pornviewer.init.*;
 import com.plovdev.pornviewer.system.protect.PornViewerProtectionManager;
 import com.plovdev.pornviewer.ui.PornViewerApplication;
 import javafx.application.Application;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,14 +26,14 @@ public class PornViewer {
         log.info("Starting application");
 
         ExceptionManager.init();
-        setupAppInitializer(handler);
+        setupAppInitializer(args, handler);
         Application.launch(PornViewerApplication.class, args);
     }
 
-    private static void setupAppInitializer(SplashScreenHandler handler) {
+    private static void setupAppInitializer(String @NonNull [] args, SplashScreenHandler handler) {
         GlobalEventManager.registerListener(handler);
 
-        new InitializationManager()
+        new InitializationManager(args)
                 .addAppInitializer(new FilesInitializer())
                 .addAppInitializer(new SecurityInitializer())
                 .addAppInitializer(new SettingsInitializer())

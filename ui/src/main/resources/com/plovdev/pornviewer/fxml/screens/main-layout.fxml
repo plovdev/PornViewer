@@ -5,19 +5,46 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<BorderPane prefWidth="1000.0" prefHeight="600.0"
-            xmlns="http://javafx.com"
-            xmlns:fx="http://javafx.com"
-            fx:controller="com.plovdev.pornviewer.ui.controllers.MainLayoutController">
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<StackPane prefWidth="1000.0" prefHeight="600.0"
+           xmlns="http://javafx.com"
+           xmlns:fx="http://javafx.com"
+           fx:controller="com.plovdev.pornviewer.ui.controllers.MainLayoutController">
 
-    <top>
-        <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 8 12 8 12;">
-            <PluginSelectorCombobox fx:id="pluginSelector"/>
-            <Button text="⋮" styleClass="plugin-settings" onAction="#handlePluginSettings"/>
-        </HBox>
-    </top>
+    <BorderPane>
+        <top>
+            <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 8 12 8 12;">
+                <PluginSelectorCombobox fx:id="pluginSelector"/>
+                <Button text="⋮" styleClass="plugin-settings" onAction="#handlePluginSettings"/>
 
-    <center>
-        <PornTabPane fx:id="pornTabPane" BorderPane.alignment="CENTER"/>
-    </center>
-</BorderPane>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button styleClass="notify-button" onAction="#handleToggleNotifies">
+                    <graphic>
+                        <SVGPath content="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5.5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.18C7.64 5.86 6 8.43 6 11.5V16l-2 2v1h16v-1l-2-2z"
+                                 scaleX="1.1"
+                                 scaleY="1.1"
+                                 stroke="WHITE"
+                                 strokeWidth="2"
+                                 fill="TRANSPARENT"/>
+                    </graphic>
+                </Button>
+            </HBox>
+        </top>
+
+        <center>
+            <PornTabPane fx:id="pornTabPane" BorderPane.alignment="CENTER"/>
+        </center>
+    </BorderPane>
+
+    <VBox fx:id="toastContainer"
+          alignment="BOTTOM_RIGHT"
+          spacing="10"
+          pickOnBounds="false"
+          maxWidth="-Infinity"
+          StackPane.alignment="BOTTOM_RIGHT"
+          style="-fx-padding: 0 25 70 0;"/>
+    <fx:include fx:id="notifyPane" source="../components/NotifyPane.fxml"/>
+</StackPane>

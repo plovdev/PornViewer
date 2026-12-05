@@ -20,7 +20,7 @@ module ui {
     exports com.plovdev.pornviewer.ui.events;
 
     exports com.plovdev.pornviewer.ui to javafx.graphics, javafx.fxml, app;
-    opens com.plovdev.pornviewer.ui.controllers to javafx.fxml;
+    opens com.plovdev.pornviewer.ui.controllers to javafx.fxml, eda;
     exports com.plovdev.pornviewer.ui.components to javafx.graphics, javafx.fxml, eda;
     opens com.plovdev.pornviewer.ui.components to javafx.fxml, eda;
 
@@ -31,6 +31,9 @@ module ui {
 
     opens com.plovdev.pornviewer.ui.events to eda;
     opens com.plovdev.pornviewer.ui to eda;
+
+    opens com.plovdev.pornviewer.ui.notifies to eda, javafx.fxml;
+    exports com.plovdev.pornviewer.ui.notifies to eda, javafx.fxml;
 
     exports com.plovdev.pornviewer.ui.tools to javafx.graphics, javafx.fxml;
     opens com.plovdev.pornviewer.ui.tools to javafx.fxml;

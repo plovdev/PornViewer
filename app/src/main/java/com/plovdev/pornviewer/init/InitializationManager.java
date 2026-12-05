@@ -19,7 +19,10 @@ public class InitializationManager {
     private volatile boolean isInitialized;
     private InitializationListener listener;
 
-    public InitializationManager() {
+    private final String[] args;
+
+    public InitializationManager(String[] args) {
+        this.args = args;
         initializers = new ArrayList<>();
         initialized = new ArrayList<>();
     }
@@ -37,6 +40,14 @@ public class InitializationManager {
     }
 
     public void initializeApplication() {
+        if (args.length != 0) {
+            String firstParam = args[0];
+            if (firstParam.equalsIgnoreCase("--skip-init")) {
+                log.warn("Skipping application initializing. Only for dev-mode.");
+                return;
+            }
+        }
+
         if (!isInitialized) {
             if (initializers.isEmpty()) {
                 log.warn("App initializers are empty");

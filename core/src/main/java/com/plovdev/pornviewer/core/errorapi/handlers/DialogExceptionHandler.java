@@ -34,7 +34,7 @@ public class DialogExceptionHandler implements ExceptionHandler {
             if (SwingUtilities.isEventDispatchThread()) {
                 showDialog.run();
             } else {
-                SwingUtilities.invokeAndWait(showDialog);
+                SwingUtilities.invokeLater(showDialog);
             }
         } catch (Exception e) {
             System.err.println("Error show dialog: " + e.getMessage());

@@ -103,7 +103,7 @@
                             <createSourcesJar>false</createSourcesJar>
                             <shadedArtifactAttached>false</shadedArtifactAttached>
                             <minimizeJar>false</minimizeJar>
-                            <finalName>PornViewer</finalName>
+                            <finalName>../../builds/PornViewer</finalName>
                         </configuration>
                     </execution>
                 </executions>

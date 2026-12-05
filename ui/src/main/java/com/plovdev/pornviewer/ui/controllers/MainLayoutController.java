@@ -8,6 +8,7 @@ import com.plovdev.pornviewer.ui.components.pluginselector.PluginSelectorCombobo
 import com.plovdev.pornviewer.ui.components.pluginselector.PluginSelectorItem;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.layout.VBox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,9 +25,16 @@ public class MainLayoutController {
     private PluginSelectorCombobox pluginSelector;
 
     @FXML
+    private VBox toastContainer;
+
+    @FXML
+    private NotifyPaneController notifyPaneController;
+
+    @FXML
     public void initialize() {
         GlobalEventManager.registerListener(pornTabPane.getController());
         pornTabPane.init();
+        notifyPaneController.setToastContainer(toastContainer);
         log.info("Main app layout has been loaded successfully");
     }
 
@@ -37,5 +45,9 @@ public class MainLayoutController {
                 PluginView.showDialog(info);
             }
         });
+    }
+
+    public void handleToggleNotifies() {
+        notifyPaneController.toggle();
     }
 }

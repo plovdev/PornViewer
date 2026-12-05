@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.*?>
+<fx:root type="javafx.scene.layout.StackPane"
+         xmlns="http://javafx.com"
+         xmlns:fx="http://javafx.com"
+         minWidth="320"
+         prefWidth="320"
+         maxWidth="320"
+         styleClass="notify-card">
+
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <padding>
+            <Insets top="10" right="12" bottom="10" left="10"/>
+        </padding>
+
+        <Region fx:id="typeIndicator" prefWidth="4" minWidth="4" maxWidth="4" styleClass="notify-indicator"/>
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label fx:id="headerLabel" styleClass="notify-card-header" wrapText="true"/>
+            <Label fx:id="messageLabel" styleClass="notify-card-message" wrapText="true"/>
+        </VBox>
+    </HBox>
+</fx:root>

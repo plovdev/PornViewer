@@ -36,7 +36,6 @@ public class VideoCardController implements ComponentController {
     public void setupUI() {
         previewImage.setImage(new Image(videoInfo.picture().toString()));
         titleLink.setText(videoInfo.title());
-
     }
 
     public void setData(ShortVideoInfo info) {

@@ -159,7 +159,13 @@
 .mark {
     -fx-font-family: "Arial";
     -fx-text-fill: white;
+    -fx-font-weight: bold;
     -fx-font-size: 1.5em;
+}
+.notify-list-cell:filled:hover,
+.notify-list-cell:filled:selected,
+.notify-list-cell:filled:selected:focused {
+    -fx-background-color: transparent;
 }
 .mark-close {
     -fx-font-family: "Arial";
@@ -170,7 +176,46 @@
     -fx-font-family: "Arial";
     -fx-text-fill: rgb(285,180,40);
     -fx-prompt-text-fill: rgb(285,180,40);
-    -fx-font-size: 1.4em;
+    -fx-font-size: 1.25em;
+}
+
+.notify-card {
+    -fx-background-color: rgba(40, 40, 40, 0.9);
+    -fx-background-radius: 8;
+    -fx-border-color: rgb(255, 180, 40, 0.1);
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+}
+
+.notify-card.notify-clickable:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+}
+
+.notify-indicator {
+    -fx-background-radius: 2;
+}
+
+.notify-indicator.notify-alert {
+    -fx-background-color: rgb(255, 180, 40);
+}
+
+.notify-indicator.notify-warn {
+    -fx-background-color: #f59e0b;
+}
+
+.notify-indicator.notify-error {
+    -fx-background-color: #ef4444;
+}
+
+.notify-card-header {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.notify-card-message {
+    -fx-text-fill: rgba(255, 255, 255, 0.75);
+    -fx-font-size: 12px;
 }
 
 .scroll-bar {

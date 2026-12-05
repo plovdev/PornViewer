@@ -9,6 +9,11 @@ testdata/
 *.iws
 *.iml
 *.ipr
+builds
+*.jar
+
+PornViewer 2/
+PornViewer 2/**
 
 PornViewer 2
 PornViewer 2/**

@@ -49,6 +49,12 @@ public class CardsScrollPane extends ScrollPane {
                 }
             }
         });
+        addEventFilter(ScrollEvent.SCROLL_FINISHED, e -> {
+            if (isPullOfEnable) {
+                totalDeltaY = 0;
+                flowPane.setTranslateY(0);
+            }
+        });
     }
 
     public boolean isPullOfEnable() {

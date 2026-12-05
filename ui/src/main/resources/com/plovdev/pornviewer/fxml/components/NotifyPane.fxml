@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="root"
+      xmlns="http://javafx.com"
+      xmlns:fx="http://javafx.com"
+      fx:controller="com.plovdev.pornviewer.ui.controllers.NotifyPaneController"
+      StackPane.alignment="CENTER_RIGHT"
+      maxWidth="-Infinity"
+      spacing="20"
+      prefWidth="400"
+      translateX="400"
+      styleClass="nots-panel">
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="top-nots">
+        <Label text="Уведомления" styleClass="mark" minWidth="-Infinity"/>
+        <TextField fx:id="searchField"
+                   promptText="искать..."
+                   HBox.hgrow="ALWAYS"
+                   styleClass="search-filed, search"/>
+
+        <Label text="—"
+               styleClass="mark-close"
+               minWidth="-Infinity"
+               translateY="-15"
+               onMouseClicked="#toggle"/>
+    </HBox>
+
+    <ListView fx:id="notifyListView"
+              styleClass="notify-view"
+              focusTraversable="false"
+              VBox.vgrow="ALWAYS">
+        <placeholder>
+            <Label text="Уведомлений нет" styleClass="empty-notifies-label"/>
+        </placeholder>
+    </ListView>
+</VBox>
