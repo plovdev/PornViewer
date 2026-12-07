@@ -55,12 +55,14 @@ public final class ExceptionManager {
             errorNotify = new ErrorNotify(resolvedType, errorNotify.message(), errorNotify.error(), errorNotify.errorTime());
         }
 
-        for (ExceptionHandler handler : REGISTERED_HANDLERS) {
-            if (handler.supportedErrorTypes().contains(errorNotify.type())) {
-                try {
-                    handler.handle(errorNotify, context);
-                } catch (Throwable e) {
-                    log.error("Error handle exception {}: ", errorNotify, e);
+        if (errorNotify.type() != ErrorNotify.ErrorType.NONE) {
+            for (ExceptionHandler handler : REGISTERED_HANDLERS) {
+                if (handler.supportedErrorTypes().contains(errorNotify.type())) {
+                    try {
+                        handler.handle(errorNotify, context);
+                    } catch (Throwable e) {
+                        log.error("Error handle exception {}: ", errorNotify, e);
+                    }
                 }
             }
         }
@@ -81,6 +83,13 @@ public final class ExceptionManager {
                  java.io.FileNotFoundException _,
                  java.nio.file.NoSuchFileException _ -> ErrorNotify.ErrorType.ALERT;
 
+            case NullPointerException e -> {
+                // Fix for JavaFx bug
+                if (e.getMessage().contains("com.sun.prism.GraphicsPipeline.is3DSupported")) {
+                    yield ErrorNotify.ErrorType.NONE;
+                }
+                yield ErrorNotify.ErrorType.ERROR;
+            }
             case null, default -> ErrorNotify.ErrorType.ERROR;
         };
     }
