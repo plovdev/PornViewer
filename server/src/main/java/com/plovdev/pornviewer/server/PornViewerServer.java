@@ -75,13 +75,6 @@ public class PornViewerServer {
         return isServerStarted.get();
     }
 
-    public synchronized void restartServer() {
-        if (isServerStarted.get()) {
-            stopServer();
-        }
-        startServer();
-    }
-
     public void startServer() {
         if (isServerStarted.compareAndSet(false, true)) {
             try {

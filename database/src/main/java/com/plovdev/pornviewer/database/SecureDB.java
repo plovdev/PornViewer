@@ -53,6 +53,7 @@ public final class SecureDB {
             try (Statement stmt = connection.createStatement()) {
                 stmt.execute("PRAGMA journal_mode=WAL;");
                 stmt.execute("PRAGMA busy_timeout = 5000;");
+                stmt.executeUpdate("PRAGMA temp_store = MEMORY;");
             }
             if (cleanup != null) {
                 CLEANUP_HOOKS.add(cleanup);
