@@ -20,7 +20,7 @@ public interface PornClient extends AutoCloseable {
      *
      * @param page номер запрашиваемой страницы.
      * @return спиоск видео, которые есть на странице.
-     * @throws UnsupportedOperationException если плагин не поддерживает взаимодействие с главной страницей.
+     * @throws com.plovdev.pornviewer.pvvasupport.exceptions.PluginUnsupportedOperationException если плагин не поддерживает взаимодействие с главной страницей.
      */
     List<ShortVideoInfo> requestMainPage(int page);
 
@@ -30,7 +30,7 @@ public interface PornClient extends AutoCloseable {
      * @param rawSearch сырой пользовательский текст пользователя. Должен быть закодирован в реализации.
      * @param page      номер страницы для поиска.
      * @return список найденых видео.
-     * @throws UnsupportedOperationException если плагин не поддерживает поиск по главной странице/каталогу сайта.
+     * @throws com.plovdev.pornviewer.pvvasupport.exceptions.PluginUnsupportedOperationException если плагин не поддерживает поиск по главной странице/каталогу сайта.
      */
     List<ShortVideoInfo> searchMainPage(String rawSearch, int page);
 
@@ -39,7 +39,7 @@ public interface PornClient extends AutoCloseable {
      *
      * @param page номер запрашиваемой страницы с моделями.
      * @return список моделей, которые есть на странице.
-     * @throws UnsupportedOperationException если плагин не поддерживает моделей.
+     * @throws com.plovdev.pornviewer.pvvasupport.exceptions.PluginUnsupportedOperationException если плагин не поддерживает моделей.
      */
     List<ModelInfo> requestModelsPage(int page);
 
@@ -48,7 +48,7 @@ public interface PornClient extends AutoCloseable {
      *
      * @param modelName имя модели у которой будет получаться список видео. Должно быть закодирован в реализции.
      * @return список видео у конкретной модели.
-     * @throws UnsupportedOperationException если на сайте нет видео у моделей или плагин это не поддерживает.
+     * @throws com.plovdev.pornviewer.pvvasupport.exceptions.PluginUnsupportedOperationException если на сайте нет видео у моделей или плагин это не поддерживает.
      */
     List<ShortVideoInfo> requestModelPage(String modelName, int page);
 
@@ -57,7 +57,7 @@ public interface PornClient extends AutoCloseable {
      *
      * @param rawSearch имя модели по которому будет поиск на сайте. Должно быть закодирован в реализции.
      * @return список найденых моделей.
-     * @throws UnsupportedOperationException если плагин не поддерживает поиск по моделям.
+     * @throws com.plovdev.pornviewer.pvvasupport.exceptions.PluginUnsupportedOperationException если плагин не поддерживает поиск по моделям.
      */
     List<ModelInfo> searchModelsPage(String rawSearch);
 
@@ -65,7 +65,7 @@ public interface PornClient extends AutoCloseable {
      * Запрашивает список доступных категорий с сайта.
      *
      * @return список доступных категорий.
-     * @throws UnsupportedOperationException если плагин или сайт не поддерживает категории.
+     * @throws com.plovdev.pornviewer.pvvasupport.exceptions.PluginUnsupportedOperationException если плагин или сайт не поддерживает категории.
      */
     List<CategoryInfo> requestCategories();
 
@@ -75,7 +75,7 @@ public interface PornClient extends AutoCloseable {
      * @param categoryName название категории. Должно быть закодировано в реализации.
      * @param page         номер запрашиваемой страницы.
      * @return список видео, входщих в эту категорию.
-     * @throws UnsupportedOperationException если плагин не поддерживает список видео по конкретной категории.
+     * @throws com.plovdev.pornviewer.pvvasupport.exceptions.PluginUnsupportedOperationException если плагин не поддерживает список видео по конкретной категории.
      */
     List<ShortVideoInfo> requestCategoryPage(String categoryName, int page);
 
@@ -84,7 +84,7 @@ public interface PornClient extends AutoCloseable {
      *
      * @param videoId уникальное id запрашиваемого видео.
      * @return полную информацию о странице видео.
-     * @throws UnsupportedOperationException если плагин не поддерживает страницу с ифнормацией о видео.
+     * @throws com.plovdev.pornviewer.pvvasupport.exceptions.PluginUnsupportedOperationException если плагин не поддерживает страницу с ифнормацией о видео.
      */
     FullVideoInfo requestVideoPage(String videoId);
 

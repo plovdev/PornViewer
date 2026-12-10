@@ -1,6 +1,6 @@
 package com.plovdev.pornviewer.settings.internal;
 
-import com.plovdev.pornviewer.core.models.app.AppSettings;
+import com.plovdev.pornviewer.settings.AppSettings;
 import com.plovdev.pornviewer.security.CryptoEngine;
 import com.plovdev.pornviewer.security.CryptoUtils;
 import com.plovdev.pornviewer.security.PVSecurityManager;

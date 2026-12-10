@@ -8,13 +8,18 @@ import com.plovdev.pornviewer.pvvasupport.loading.PVVALoaderManager;
 import com.plovdev.pornviewer.pvvasupport.utils.PluginUtils;
 import com.plovdev.pornviewer.settings.SettingsManager;
 import com.plovdev.pornviewer.ui.events.PluginAdapterChanged;
+import com.plovdev.pornviewer.ui.events.PluginsChanged;
+import org.jspecify.annotations.NonNull;
+import org.plovdev.eda.reflect.Subscribe;
 import org.plovdev.pvva.models.PVVAHost;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.file.Path;
 
 public class PluginSelectorControllerImpl implements PluginSelectorController {
     private static final SettingsManager manager = SettingsManager.getInstance();
-
+    private static final Logger log = LoggerFactory.getLogger(PluginSelectorControllerImpl.class);
     private final PluginSelectorCombobox combobox;
 
     public PluginSelectorControllerImpl(PluginSelectorCombobox combobox) {
@@ -37,6 +42,8 @@ public class PluginSelectorControllerImpl implements PluginSelectorController {
         if (settingsInfo != null) {
             combobox.select(new PluginSelectorItem.PluginItem(settingsInfo));
         }
+
+        GlobalEventManager.registerListener(this);
     }
 
     @Override
@@ -72,5 +79,22 @@ public class PluginSelectorControllerImpl implements PluginSelectorController {
 
         manager.getAppSettings().setAdapter(newAdapterId);
         GlobalEventManager.broadcastEvent(new PluginAdapterChanged(newAdapterId));
+    }
+
+    @Subscribe(channel = PluginsChanged.CHANNEL)
+    private synchronized void onPluginDeleting(@NonNull PluginsChanged changed) {
+        if (changed.getAction() == PluginsChanged.Action.DELETE) {
+            String pluginId = changed.getPluginId();
+            {
+                PluginsProvider.removeAdapter(pluginId);
+                PVVALoaderManager.removeFromCache(pluginId);
+                log.info("Plugin {} deleted from app", pluginId);
+            } // do not throw exceptions
+            combobox.removeById(pluginId);
+
+            String newAdapterId = PluginsProvider.DEFAULT_SYSTEM_PLUGIN_ID;
+            manager.getAppSettings().setAdapter(newAdapterId);
+            GlobalEventManager.broadcastEvent(new PluginAdapterChanged(newAdapterId));
+        }
     }
 }

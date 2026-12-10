@@ -45,6 +45,8 @@
         </HBox>
 
         <HBox alignment="CENTER_RIGHT">
+            <Button text="Удалить" onAction="#onDeleteClick" prefWidth="90"/>
+            <Region HBox.hgrow="ALWAYS"/>
             <Button text="Закрыть" onAction="#onCloseClick" defaultButton="true" prefWidth="90"/>
         </HBox>
     </VBox>

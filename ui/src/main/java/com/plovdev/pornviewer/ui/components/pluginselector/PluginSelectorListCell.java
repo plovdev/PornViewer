@@ -20,6 +20,12 @@ public class PluginSelectorListCell extends ListCell<PluginSelectorItem> {
             return;
         }
 
+        if (getListView() == null) {
+            setText("Выберите плагин");
+            setGraphic(null);
+            return;
+        }
+
         switch (item) {
             case PluginSelectorItem.PluginItem(var info) -> {
                 setText(info.pluginId());

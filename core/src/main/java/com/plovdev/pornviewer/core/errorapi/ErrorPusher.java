@@ -8,7 +8,7 @@ public final class ErrorPusher {
     }
 
     public static void alert(String message, Throwable error) {
-        ExceptionManager.pushException(new ErrorNotify(ErrorNotify.ErrorType.ALERT, message, error, Instant.now()));
+        ExceptionManager.pushException(new ErrorNotify(ErrorNotify.ErrorType.INFO, message, error, Instant.now()));
     }
 
     public static void warning(String message, Throwable error) {

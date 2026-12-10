@@ -68,7 +68,8 @@ public class DialogExceptionHandler implements ExceptionHandler {
             Icon errorIcon = loadErrorIcon();
 
             try {
-                JOptionPane.showMessageDialog(null, panel, "PornViewer: Critical Error", JOptionPane.ERROR_MESSAGE, errorIcon);
+                String error = notify.type() == ErrorNotify.ErrorType.FATAL ? "Critical Error" : "Error";
+                JOptionPane.showMessageDialog(null, panel, "PornViewer — " + error, JOptionPane.ERROR_MESSAGE, errorIcon);
             } catch (Exception e) {
                 log.error("Error to show message: ", e);
             }

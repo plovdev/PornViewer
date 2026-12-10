@@ -14,6 +14,7 @@ import com.plovdev.pornviewer.http.providers.OkHttpRequestProvider;
 import com.plovdev.pornviewer.http.providers.PornRequestProvider;
 import com.plovdev.pornviewer.http.providers.RetryableRequestProvider;
 import com.plovdev.pornviewer.pvvasupport.exceptions.NoSuchRequestProviderException;
+import com.plovdev.pornviewer.pvvasupport.exceptions.PluginUnsupportedOperationException;
 import com.plovdev.pornviewer.pvvasupport.loading.PVVALoaderManager;
 import com.plovdev.pornviewer.pvvasupport.parser.ScriptEngineExecutor;
 import com.plovdev.pornviewer.services.http.UriBuilder;
@@ -59,6 +60,8 @@ public final class PornClientImpl implements PornClient {
     private final PVVAResourceChecker checker;
     private final ScriptEngineExecutor scriptEngine;
     private final AtomicReference<String> baseUrl;
+    private final String pluginName;
+    private final String systemPluginId;
 
     public PornClientImpl() {
         PVVAHost host = Objects.requireNonNull(PVVALoaderManager.loadPvvaById(SettingsManager.getInstance().getAppSettings().getAdapter()));
@@ -73,6 +76,8 @@ public final class PornClientImpl implements PornClient {
         this.checker = new PVVAResourceChecker(resourceConfig);
         this.baseUrl = new AtomicReference<>(resourceConfig.baseUrl());
         this.scriptEngine = new ScriptEngineExecutor(host);
+        this.pluginName = host.pluginJson().title();
+        this.systemPluginId = host.getSystemPluginId();
     }
 
     private @NonNull PornRequestProvider createProvider(@NonNull HttpConfig config) {
@@ -100,7 +105,7 @@ public final class PornClientImpl implements PornClient {
             String response = requestProvider.executeGet(get(builder.build()));
             return scriptEngine.parseVideos(response);
         } else {
-            throw new UnsupportedOperationException("This adapter not support main page");
+            throw new PluginUnsupportedOperationException(pluginName + " not support main page", systemPluginId);
         }
     }
 
@@ -116,7 +121,7 @@ public final class PornClientImpl implements PornClient {
             builder.appendUriPart(searchUrl);
             return scriptEngine.parseVideos(requestProvider.executeGet(get(builder.build())));
         } else {
-            throw new UnsupportedOperationException("This adapter not support search main page");
+            throw new PluginUnsupportedOperationException(pluginName + " not support search main page", systemPluginId);
         }
     }
 
@@ -131,7 +136,7 @@ public final class PornClientImpl implements PornClient {
             builder.appendUriPart(endpoint);
             return scriptEngine.parseModels(requestProvider.executeGet(get(builder.build())));
         } else {
-            throw new UnsupportedOperationException("This adapter not support models page");
+            throw new PluginUnsupportedOperationException(pluginName + " not support models page", systemPluginId);
         }
     }
 
@@ -147,7 +152,7 @@ public final class PornClientImpl implements PornClient {
             builder.appendUriPart(modelUrl);
             return scriptEngine.parseVideos(requestProvider.executeGet(get(builder.build())));
         } else {
-            throw new UnsupportedOperationException("This adapter not support model page");
+            throw new PluginUnsupportedOperationException(pluginName + " not support model page", systemPluginId);
         }
     }
 
@@ -161,7 +166,7 @@ public final class PornClientImpl implements PornClient {
             builder.appendUriPart(searchUrl);
             return scriptEngine.parseModels(requestProvider.executeGet(get(builder.build())));
         } else {
-            throw new UnsupportedOperationException("This adapter not support search models page");
+            throw new PluginUnsupportedOperationException(pluginName + " not support search models page", systemPluginId);
         }
     }
 
@@ -174,7 +179,7 @@ public final class PornClientImpl implements PornClient {
             builder.appendUriPart(endpoint);
             return scriptEngine.parseCategories(requestProvider.executeGet(get(builder.build())));
         } else {
-            throw new UnsupportedOperationException("This adapter not support categories page");
+            throw new PluginUnsupportedOperationException(pluginName + " not support categories page", systemPluginId);
         }
     }
 
@@ -184,17 +189,13 @@ public final class PornClientImpl implements PornClient {
 
         UriBuilder builder = new UriBuilder(baseUrl.get());
         CategoriesResources resources = resourceConfig.categoriesResources().orElseThrow(() -> new UnsupportedOperationException("This adapter not support category page"));
-        if (resources.supports() && resources.endpoint().isPresent()) {
-            if (checker.supportCategory()) {
-                String category = URLEncoder.encode(categoryName, DEFAULT_CHARSET);
-                String categoryUrl = VariableHandler.processVariables(resources.categoryEndpoint().orElseThrow(), Map.of(Variable.CATEGORY, category, Variable.PAGE, String.valueOf(page)));
-                builder.appendUriPart(categoryUrl);
-                return scriptEngine.parseVideos(requestProvider.executeGet(get(builder.build())));
-            } else {
-                throw new UnsupportedOperationException("This adapter not support category page");
-            }
+        if (checker.supportCategory()) {
+            String category = URLEncoder.encode(categoryName, DEFAULT_CHARSET);
+            String categoryUrl = VariableHandler.processVariables(resources.categoryEndpoint().orElseThrow(), Map.of(Variable.CATEGORY, category, Variable.PAGE, String.valueOf(page)));
+            builder.appendUriPart(categoryUrl);
+            return scriptEngine.parseVideos(requestProvider.executeGet(get(builder.build())));
         } else {
-            throw new UnsupportedOperationException("This adapter not support category page");
+            throw new PluginUnsupportedOperationException(pluginName + " not support category page", systemPluginId);
         }
     }
 
@@ -206,7 +207,7 @@ public final class PornClientImpl implements PornClient {
             builder.appendUriPart(videoUrl);
             return scriptEngine.parseFullVideoInfo(requestProvider.executeGet(get(builder.build())));
         } else {
-            throw new UnsupportedOperationException("This adapter not support video page");
+            throw new PluginUnsupportedOperationException(pluginName + " not support video page", systemPluginId);
         }
     }
 
@@ -235,7 +236,7 @@ public final class PornClientImpl implements PornClient {
                 this.baseUrl.set(mirrors.get(index)); // Throws index exception if index is outside
             }
         } else {
-            throw new UnsupportedOperationException("This adapter not support mirrors");
+            throw new PluginUnsupportedOperationException(pluginName + " not support mirrors", systemPluginId);
         }
     }
 

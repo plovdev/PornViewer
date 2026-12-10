@@ -47,6 +47,6 @@ public class UnsuccessResponseException extends RequestProviderException {
 
     @Override
     public ErrorNotify.ErrorType getErrorType() {
-        return ErrorNotify.ErrorType.ALERT;
+        return ErrorNotify.ErrorType.INFO;
     }
 }

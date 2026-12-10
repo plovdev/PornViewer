@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 public class PluginsProvider {
+    public static final String DEFAULT_SYSTEM_PLUGIN_ID = "5bba24027b6778738fe850e4ce681a8cc1818f96be41d3f7563c79bb54df186f"; // empty devId + empty pluginId
+
     private static final Logger log = LoggerFactory.getLogger(PluginsProvider.class);
     private static Connection con;
 
@@ -50,7 +52,7 @@ public class PluginsProvider {
                 )""";
         String insertDefault = """
                 INSERT INTO plugins (plugin_id, system_plugin_id, developer_id, title, version, description, min_app_version, max_app_version, build_id)
-                VALUES ('default', 'default', 'empty', 'no title', '0', 'no description', -1, -1, 0)
+                VALUES ('default', '5bba24027b6778738fe850e4ce681a8cc1818f96be41d3f7563c79bb54df186f', 'empty', 'no title', '0', 'no description', -1, -1, 0)
                 ON CONFLICT (system_plugin_id) DO NOTHING
                 """;
         try (Statement statement = con.createStatement()) {

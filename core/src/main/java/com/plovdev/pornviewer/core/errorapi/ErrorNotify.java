@@ -5,7 +5,7 @@ import java.time.Instant;
 public record ErrorNotify(ErrorType type, String message, Throwable error, Instant errorTime) {
     public enum ErrorType {
         NONE,
-        ALERT,
+        INFO,
         WARN,
         ERROR,
         FATAL,

@@ -71,7 +71,7 @@ public final class ExceptionManager {
     private static ErrorNotify.ErrorType resolveAutoType(Throwable error) {
         Throwable cause = unwrap(error);
         return switch (cause) {
-            case VirtualMachineError _, LinkageError _ -> ErrorNotify.ErrorType.FATAL;
+            case VirtualMachineError _, LinkageError _-> ErrorNotify.ErrorType.FATAL;
             case PornViewerException e -> e.getErrorType();
 
             case java.net.SocketException _,
@@ -81,7 +81,7 @@ public final class ExceptionManager {
                  java.util.concurrent.TimeoutException _ -> ErrorNotify.ErrorType.WARN;
             case java.nio.file.AccessDeniedException _,
                  java.io.FileNotFoundException _,
-                 java.nio.file.NoSuchFileException _ -> ErrorNotify.ErrorType.ALERT;
+                 java.nio.file.NoSuchFileException _ -> ErrorNotify.ErrorType.INFO;
 
             case NullPointerException e -> {
                 // Fix for JavaFx bug
@@ -90,6 +90,7 @@ public final class ExceptionManager {
                 }
                 yield ErrorNotify.ErrorType.ERROR;
             }
+            case RuntimeException _ -> ErrorNotify.ErrorType.FATAL; // Unresolved runtime exception
             case null, default -> ErrorNotify.ErrorType.ERROR;
         };
     }

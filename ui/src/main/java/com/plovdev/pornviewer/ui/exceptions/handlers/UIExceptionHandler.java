@@ -18,13 +18,13 @@ public class UIExceptionHandler implements ExceptionHandler {
 
     @Override
     public List<ErrorNotify.ErrorType> supportedErrorTypes() {
-        return List.of(ErrorNotify.ErrorType.ALERT, ErrorNotify.ErrorType.WARN);
+        return List.of(ErrorNotify.ErrorType.INFO, ErrorNotify.ErrorType.WARN);
     }
 
     @Override
     public void handle(@NonNull ErrorNotify notify, ExceptionContext context) {
         log.warn("Error: {}", notify);
-        if (notify.type() == ErrorNotify.ErrorType.ALERT) {
+        if (notify.type() == ErrorNotify.ErrorType.INFO) {
             ToastManager.showToast(new Toast(notify.message()));
         } else {
             NotifyManager.sendNotify(new Notify(Notify.NotifyType.WARN, context.callerClassName(), notify.message()));

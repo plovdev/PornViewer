@@ -19,7 +19,7 @@ public class PluginView extends StackPane {
     public static void showDialog(PluginInfo info) {
         Stage.getWindows().stream().filter(Window::isShowing).findFirst().ifPresent(window -> {
             Stage stage = new Stage();
-            stage.setTitle("PluginView - " + info.title());
+            stage.setTitle("PluginView — " + info.title());
             stage.initOwner(window);
 
             PluginView root = new PluginView(info);

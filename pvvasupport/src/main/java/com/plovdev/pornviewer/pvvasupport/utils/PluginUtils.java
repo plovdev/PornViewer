@@ -1,6 +1,7 @@
 package com.plovdev.pornviewer.pvvasupport.utils;
 
 import com.plovdev.pornviewer.core.models.adapter.PluginInfo;
+import com.plovdev.pornviewer.database.tables.PluginsProvider;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.plovdev.pvva.models.PVVAHeader;
@@ -12,7 +13,7 @@ public final class PluginUtils {
     }
 
     public static boolean isDefaultPlugin(String pluginId) {
-        return "default".equals(pluginId);
+        return PluginsProvider.DEFAULT_SYSTEM_PLUGIN_ID.equals(pluginId);
     }
 
     @Contract("_ -> new")

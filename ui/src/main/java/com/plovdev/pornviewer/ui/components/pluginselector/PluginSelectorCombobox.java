@@ -46,7 +46,13 @@ public class PluginSelectorCombobox extends ComboBox<PluginSelectorItem> {
     }
 
     void select(PluginSelectorItem item) {
-        Platform.runLater(() -> getSelectionModel().select(item));
+        Platform.runLater(() -> {
+            if (item == null) {
+                getSelectionModel().clearSelection();
+            } else {
+                getSelectionModel().select(item);
+            }
+        });
     }
 
     void addItem(PluginInfo pluginInfo) {
@@ -75,5 +81,14 @@ public class PluginSelectorCombobox extends ComboBox<PluginSelectorItem> {
 
     void enable() {
         Platform.runLater(() -> setDisable(false));
+    }
+
+    void removeById(String pluginId) {
+        Platform.runLater(() -> getItems().removeIf(item -> {
+            if (item instanceof PluginSelectorItem.PluginItem(PluginInfo info)) {
+                return info.systemPluginId().equals(pluginId);
+            }
+            return false;
+        }));
     }
 }

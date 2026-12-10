@@ -1,7 +1,7 @@
 package com.plovdev.pornviewer.ui.components;
 
-import com.plovdev.pornviewer.core.errorapi.ErrorPusher;
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
+import com.plovdev.pornviewer.core.utils.Globals;
 import com.plovdev.pornviewer.http.PornClient;
 import com.plovdev.pornviewer.http.PornClientImpl;
 import com.plovdev.pornviewer.ui.components.cards.ModelCard;
@@ -22,13 +22,18 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class PornTabPaneController implements ComponentController {
     private static final Logger log = LoggerFactory.getLogger(PornTabPaneController.class);
-    private final ExecutorService loadingExecutor = Executors.newFixedThreadPool(4); // TODO: creatie single common cleanup system
+    private final ExecutorService loadingExecutor = Executors.newFixedThreadPool(4, (t) -> {
+        Thread thread = new Thread(t, "porn-loader-executor");
+        thread.setDaemon(true);
+        return thread;
+    });
 
     private final AtomicReference<PornClient> pornClientRef = new AtomicReference<>(new PornClientImpl());
     private final PornTabPane tabPane;
 
     public PornTabPaneController(PornTabPane tabPane) {
         this.tabPane = tabPane;
+        Globals.addShutdownHook(loadingExecutor::close);
     }
 
     private PornTab homeTab;
@@ -65,21 +70,17 @@ public class PornTabPaneController implements ComponentController {
         }
 
         loadingExecutor.execute(() -> {
-            try {
-                switch (command.getTabType()) {
-                    case HOME -> {
-                        TabCardsVisitor<Node> cardsVisitor = tabPane.homeCardsVisitor();
-                        cardsVisitor.clear();
-                        client.requestMainPage(command.getPage()).forEach(videoInfo -> cardsVisitor.addCard(new VideoCard(videoInfo)));
-                    }
-                    case MODELS -> {
-                        TabCardsVisitor<Node> cardsVisitor = tabPane.modelsCardsVisitor();
-                        cardsVisitor.clear();
-                        client.requestModelsPage(command.getPage()).forEach(info -> cardsVisitor.addCard(new ModelCard(info)));
-                    }
+            switch (command.getTabType()) {
+                case HOME -> {
+                    TabCardsVisitor<Node> cardsVisitor = tabPane.homeCardsVisitor();
+                    cardsVisitor.clear();
+                    client.requestMainPage(command.getPage()).forEach(videoInfo -> cardsVisitor.addCard(new VideoCard(videoInfo)));
                 }
-            } catch (UnsupportedOperationException e) {
-                ErrorPusher.alert("Plugin don't support method " + command.getTabType(), e);
+                case MODELS -> {
+                    TabCardsVisitor<Node> cardsVisitor = tabPane.modelsCardsVisitor();
+                    cardsVisitor.clear();
+                    client.requestModelsPage(command.getPage()).forEach(info -> cardsVisitor.addCard(new ModelCard(info)));
+                }
             }
         });
     }

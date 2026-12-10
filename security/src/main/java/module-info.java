@@ -1,6 +1,6 @@
 module security {
     requires core;
-    requires keyer;
+    requires plovdev.keyer;
     requires org.jetbrains.annotations;
     requires org.jspecify;
     requires org.slf4j;

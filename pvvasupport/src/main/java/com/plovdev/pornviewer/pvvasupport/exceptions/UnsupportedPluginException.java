@@ -24,6 +24,6 @@ public class UnsupportedPluginException extends PluginLoadingException {
 
     @Override
     public ErrorNotify.ErrorType getErrorType() {
-        return ErrorNotify.ErrorType.ALERT;
+        return ErrorNotify.ErrorType.INFO;
     }
 }

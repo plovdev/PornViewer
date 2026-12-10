@@ -1,5 +1,6 @@
-package com.plovdev.pornviewer.core.models.app;
+package com.plovdev.pornviewer.settings;
 
+import com.plovdev.pornviewer.database.tables.PluginsProvider;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -21,7 +22,7 @@ public final class AppSettings {
     }
 
     public AppSettings() {
-        this(new Locale.Builder().setLanguage("ru").setRegion("RU").build(), "default", AppUITheme.SYSTEM, null, false, false);
+        this(new Locale.Builder().setLanguage("ru").setRegion("RU").build(), PluginsProvider.DEFAULT_SYSTEM_PLUGIN_ID, AppUITheme.SYSTEM, null, false, false);
     }
 
     public AppSettings(@NonNull Locale locale, @NonNull String adapter, @NonNull AppUITheme theme, @Nullable String appPath, boolean loadTrailers, boolean checkPluginSignature) {

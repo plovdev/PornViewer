@@ -27,7 +27,7 @@ public final class PVVALoaderManager {
     private static final Logger log = LoggerFactory.getLogger(PVVALoaderManager.class);
 
     static {
-        CACHED_ADAPTERS.put("default", EMPTY_HOST);
+        CACHED_ADAPTERS.put(PluginsProvider.DEFAULT_SYSTEM_PLUGIN_ID, EMPTY_HOST);
     }
 
     private PVVALoaderManager() {
