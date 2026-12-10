@@ -11,10 +11,14 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.jspecify.annotations.NonNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
 
 public class PornViewerApplication extends Application {
+    private static final Logger log = LoggerFactory.getLogger(PornViewerApplication.class);
+
     @Override
     public void init() {
         ExceptionManager.registerExceptionHandler(new UIExceptionHandler());
@@ -36,6 +40,7 @@ public class PornViewerApplication extends Application {
 
     @Override
     public void stop() {
-        //TODO: cleanup
+        log.info("Exiting from PornViewer");
+        System.exit(0); // Run cleanup shutdown hooks, and exit JVM
     }
 }
