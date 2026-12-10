@@ -22,7 +22,7 @@
                     <children>
                         <ImageView fx:id="previewImage"
                                    fitHeight="250.0"
-                                   fitWidth="400.0"
+                                   fitWidth="420.0"
                                    preserveRatio="true"
                                    styleClass="video-preview"/>
 

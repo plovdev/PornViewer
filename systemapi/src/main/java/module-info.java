@@ -4,6 +4,7 @@ module systemapi {
     requires org.slf4j;
     requires eda;
     requires java.desktop;
+    requires org.jetbrains.annotations;
 
     exports com.plovdev.pornviewer.system.exceptions;
     exports com.plovdev.pornviewer.system.events;

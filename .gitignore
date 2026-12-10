@@ -12,6 +12,9 @@ testdata/
 builds
 *.jar
 
+systemapi/src/main/cpp/build
+systemapi/src/main/cpp/build/**
+
 PornViewer 2/
 PornViewer 2/**
 

@@ -1,6 +1,7 @@
 package com.plovdev.pornviewer.system.utils;
 
 import com.plovdev.pornviewer.system.exceptions.NativeInitializingException;
+import com.plovdev.pornviewer.system.exceptions.NativeSystemException;
 import org.jspecify.annotations.NonNull;
 
 import java.lang.foreign.*;
@@ -13,6 +14,8 @@ public final class NativeUtils {
     public static final Linker LINKER = Linker.nativeLinker();
     public static final SymbolLookup DEFAULT_LOOKUP = LINKER.defaultLookup();
     public static final Arena ARENA = Arena.ofShared();
+
+    private static final MethodHandle STR_LEN = findFunction("strlen", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS));
 
     private NativeUtils() {
         throw new UnsupportedOperationException();
@@ -35,6 +38,14 @@ public final class NativeUtils {
             return lookup.findStatic(cls, name, type);
         } catch (Exception e) {
             throw new NativeInitializingException("No found function", e);
+        }
+    }
+
+    public static long strlen(MemorySegment strPtr) {
+        try {
+            return (long) STR_LEN.invokeExact(strPtr);
+        } catch (Throwable e) {
+            throw new NativeSystemException("Unable to calcualte strlen", e);
         }
     }
 }
