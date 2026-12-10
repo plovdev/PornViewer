@@ -7,8 +7,8 @@ import javafx.scene.layout.FlowPane;
 public class CardsFlowPane extends FlowPane {
     public CardsFlowPane() {
         super(50, 50);
-        setAlignment(Pos.TOP_LEFT);
         getStyleClass().add("main-pane-content");
+        setAlignment(Pos.TOP_CENTER);
         setPadding(new Insets(10, 10, 50, 10));
     }
 }
