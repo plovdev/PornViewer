@@ -212,6 +212,11 @@ public final class PornClientImpl implements PornClient {
     }
 
     @Override
+    public byte[] requestBytes(URI uri) {
+        return requestProvider.executeRaw(get(uri));
+    }
+
+    @Override
     public @Nullable CompletableFuture<DownloadedVideoInfo> startDownload(URI videoUri, @NonNull FullVideoInfo info) {
         log.info("Start loading to file.");
         long videoSize = requestProvider.checkContentLength(head(videoUri));

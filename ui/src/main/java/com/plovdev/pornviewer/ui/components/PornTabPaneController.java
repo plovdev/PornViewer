@@ -9,6 +9,7 @@ import com.plovdev.pornviewer.ui.components.cards.VideoCard;
 import com.plovdev.pornviewer.ui.events.ParseCommand;
 import com.plovdev.pornviewer.ui.events.PluginAdapterChanged;
 import com.plovdev.pornviewer.ui.tools.ComponentController;
+import com.plovdev.pornviewer.ui.tools.PornClientHolder;
 import com.plovdev.pornviewer.ui.tools.cardsvisitors.TabCardsVisitor;
 import javafx.scene.Node;
 import org.jspecify.annotations.NonNull;
@@ -18,7 +19,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class PornTabPaneController implements ComponentController {
     private static final Logger log = LoggerFactory.getLogger(PornTabPaneController.class);
@@ -28,7 +28,6 @@ public class PornTabPaneController implements ComponentController {
         return thread;
     });
 
-    private final AtomicReference<PornClient> pornClientRef = new AtomicReference<>(new PornClientImpl());
     private final PornTabPane tabPane;
 
     public PornTabPaneController(PornTabPane tabPane) {
@@ -54,7 +53,7 @@ public class PornTabPaneController implements ComponentController {
 
     @Subscribe(channel = PluginAdapterChanged.CHANNEL)
     void onPluginChanged(PluginAdapterChanged changed) {
-        pornClientRef.set(new PornClientImpl()); // Update client plugin
+        PornClientHolder.setPornClient(new PornClientImpl()); // Update client plugin
         homeTab.setDirty(true);
         modelsTab.setDirty(true);
         if (tabPane.getSelectionModel().getSelectedItem() instanceof PornTab selected && selected.isDirty()) {
@@ -64,7 +63,7 @@ public class PornTabPaneController implements ComponentController {
 
     @Subscribe(channel = ParseCommand.CHANNEL)
     void onParseCommand(ParseCommand command) {
-        PornClient client = pornClientRef.get();
+        PornClient client = PornClientHolder.getPornClient();
         if (client == null) {
             return;
         }

@@ -26,7 +26,7 @@ set(SDLIMAGE_BACKEND_IMAGEIO OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
     SDL3
     GIT_REPOSITORY https://github.com/libsdl-org/SDL
-    GIT_TAG        release-3.2.8
+    GIT_TAG        release-3.4.18
     GIT_SHALLOW    TRUE
 )
 
@@ -41,14 +41,28 @@ set(SDLIMAGE_WEBP ON CACHE BOOL "" FORCE)
 set(SDLIMAGE_PNG ON CACHE BOOL "" FORCE)
 set(SDLIMAGE_JPG ON CACHE BOOL "" FORCE)
 
+set(SDLIMAGE_WEBP_SHARED OFF CACHE BOOL "" FORCE)
+set(FETCHCONTENT_QUIET OFF)
+set(SDL_TRAY OFF CACHE BOOL "" FORCE)
+set(SDL_DYNAPI OFF CACHE BOOL "" FORCE)
+
 FetchContent_Declare(
     SDL3_image
     GIT_REPOSITORY https://github.com/libsdl-org/SDL_image
     GIT_TAG        release-3.2.4
     GIT_SHALLOW    TRUE
+    GIT_SUBMODULES "external/libwebp"
 )
 
 FetchContent_MakeAvailable(SDL3 SDL3_image)
+
+if(APPLE)
+    get_target_property(SDL3_LIBS SDL3-static INTERFACE_LINK_LIBRARIES)
+    if(SDL3_LIBS)
+        list(FILTER SDL3_LIBS EXCLUDE REGEX "UniformTypeIdentifiers")
+        set_target_properties(SDL3-static PROPERTIES INTERFACE_LINK_LIBRARIES "${SDL3_LIBS}")
+    endif()
+endif()
 
 add_library(pvif SHARED pvif.cpp pvif.h)
 
@@ -59,10 +73,6 @@ target_link_libraries(pvif PRIVATE
     SDL3_image::SDL3_image-static
     SDL3::SDL3-static
 )
-
-if(APPLE)
-    target_link_options(pvif PRIVATE "-Wl,-weak_framework,UniformTypeIdentifiers")
-endif()
 
 if(MINGW)
     target_link_options(pvif PRIVATE -static-libgcc -static-libstdc++)

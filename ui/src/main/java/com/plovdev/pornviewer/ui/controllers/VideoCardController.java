@@ -2,10 +2,11 @@ package com.plovdev.pornviewer.ui.controllers;
 
 import com.plovdev.pornviewer.core.models.porn.ShortVideoInfo;
 import com.plovdev.pornviewer.ui.tools.ComponentController;
+import com.plovdev.pornviewer.ui.tools.ImageUtils;
 import javafx.fxml.FXML;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -17,7 +18,7 @@ public class VideoCardController implements ComponentController {
     @FXML
     private StackPane rootPane;
     @FXML
-    private ImageView previewImage;
+    private Canvas previewImage;
     @FXML
     private Hyperlink titleLink;
     @FXML
@@ -34,8 +35,8 @@ public class VideoCardController implements ComponentController {
     private Label durationLabel;
 
     public void setupUI() {
-        previewImage.setImage(new Image(videoInfo.picture().toString()));
         titleLink.setText(videoInfo.title());
+        ImageUtils.drawImageIntoCanvas(videoInfo.picture(), previewImage);
     }
 
     public void setData(ShortVideoInfo info) {

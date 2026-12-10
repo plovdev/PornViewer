@@ -29,6 +29,10 @@ public final class PVImageConverter {
 
     @Contract("_, _, _ -> new")
     public static @NonNull PVImage ofBytes(byte[] bytes, int w, int h) {
+        if (bytes == null || bytes.length == 0) {
+            throw new IllegalArgumentException("Source bytes is empty");
+        }
+
         try (Arena arena = Arena.ofConfined()) {
             long rawSize = bytes.length;
 
@@ -39,7 +43,7 @@ public final class PVImageConverter {
             MemorySegment outBuffer = (MemorySegment) DECODE_IMAGE.invokeExact(arena.allocateFrom(JAVA_BYTE, bytes), rawSize, w, h, outW, outH, outSizePtr);
             if (outBuffer.equals(MemorySegment.NULL)) {
                 MemorySegment lastErrorPtr = (MemorySegment) LAST_ERROR.invokeExact();
-                String msg = lastErrorPtr.reinterpret(strlen(lastErrorPtr)).getString(0);
+                String msg = lastErrorPtr.reinterpret(strlen(lastErrorPtr) + 1).getString(0);
                 throw new NativeSystemException(msg);
             }
 

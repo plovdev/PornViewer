@@ -88,6 +88,8 @@ public interface PornClient extends AutoCloseable {
      */
     FullVideoInfo requestVideoPage(String videoId);
 
+    byte[] requestBytes(URI uri);
+
     /**
      * Начинает загрузку видео в зашифрованный контейнер .pvvf.
      * Должен получить превью, трейлер(если пользователь запросил их в настройках), и сохранить в контейнер, используя средства модуля pvvfsupport.

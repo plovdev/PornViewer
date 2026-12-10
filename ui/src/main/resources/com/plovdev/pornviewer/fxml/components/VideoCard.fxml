@@ -5,6 +5,7 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.canvas.Canvas?>
 <fx:root type="javafx.scene.layout.StackPane"
          fx:id="rootPane"
          maxWidth="420.0"
@@ -20,10 +21,9 @@
                 <StackPane minWidth="420.0" prefWidth="420.0" maxWidth="420.0"
                            minHeight="250.0" prefHeight="250.0" maxHeight="250.0">
                     <children>
-                        <ImageView fx:id="previewImage"
-                                   fitHeight="250.0"
-                                   fitWidth="420.0"
-                                   preserveRatio="true"
+                        <Canvas fx:id="previewImage"
+                                   height="250.0"
+                                   width="420.0"
                                    styleClass="video-preview"/>
 
                         <HBox fx:id="infoOverlay"

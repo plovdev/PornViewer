@@ -19,8 +19,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.Proxy;
 import java.net.UnknownHostException;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -140,19 +141,20 @@ public class OkHttpRequestProvider implements PornRequestProvider {
                 .writeTimeout(config.writeTimeout(), TimeUnit.MILLISECONDS)
                 .followRedirects(true)
                 .retryOnConnectionFailure(config.retryPolicy() == RetryPolicy.ON_FAILED)
-                .cookieJar(new CookieJar() {
-                    private final Map<String, List<Cookie>> cookieStore = new ConcurrentHashMap<>();
-
-                    @Override
-                    public void saveFromResponse(@NonNull HttpUrl url, @NonNull List<Cookie> cookies) {
-                        cookieStore.put(url.host(), cookies);
-                    }
-
-                    @Override
-                    public @NonNull List<Cookie> loadForRequest(@NonNull HttpUrl url) {
-                        return cookieStore.getOrDefault(url.host(), new ArrayList<>());
-                    }
-                })
+//                .cookieJar(new CookieJar() {
+//                    private final Map<String, List<Cookie>> cookieStore = new ConcurrentHashMap<>();
+//
+//                    @Override
+//                    public void saveFromResponse(@NonNull HttpUrl url, @NonNull List<Cookie> cookies) {
+//                        cookieStore.put(url.host(), cookies);
+//                    }
+//
+//                    @Override
+//                    public @NonNull List<Cookie> loadForRequest(@NonNull HttpUrl url) {
+//                        return cookieStore.getOrDefault(url.host(), new ArrayList<>());
+//                    }
+//                })
+                .cookieJar(CookieJar.NO_COOKIES)
                 .build();
     }
 
