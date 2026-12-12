@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.SVGPath?>
-<?import javafx.scene.canvas.Canvas?>
 <fx:root type="javafx.scene.layout.StackPane"
          fx:id="rootPane"
          maxWidth="420.0"
          prefWidth="420.0"
-         onMouseEntered="#onMouseEntered"
-         onMouseExited="#onMouseExited"
          xmlns="http://javafx.com"
          xmlns:fx="http://fxml.com">
 
@@ -19,12 +16,14 @@
         <VBox spacing="5.0" styleClass="trailer">
             <children>
                 <StackPane minWidth="420.0" prefWidth="420.0" maxWidth="420.0"
-                           minHeight="250.0" prefHeight="250.0" maxHeight="250.0">
+                           minHeight="250.0" prefHeight="250.0" maxHeight="250.0"
+                           onMouseEntered="#onMouseEntered"
+                           onMouseExited="#onMouseExited">
                     <children>
                         <Canvas fx:id="previewImage"
-                                   height="250.0"
-                                   width="420.0"
-                                   styleClass="video-preview"/>
+                                height="250.0"
+                                width="420.0"
+                                styleClass="video-preview"/>
 
                         <HBox fx:id="infoOverlay"
                               styleClass="video-hover"
@@ -45,13 +44,19 @@
                                                                 <SVGPath fx:id="favPath"
                                                                          content="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
                                                                          stroke="WHITE"
+                                                                         fill="TRANSPARENT"
                                                                          strokeWidth="2.0"/>
                                                             </graphic>
                                                         </Label>
-                                                        <ImageView fx:id="downloadIcon"
-                                                                   fitHeight="30.0"
-                                                                   fitWidth="30.0"
-                                                                   preserveRatio="true"/>
+                                                        <Label onMouseClicked="#onDownloadClick">
+                                                            <graphic>
+                                                                <SVGPath fx:id="downloadPath"
+                                                                         content="M11 3 L13 3 L13 12 L17.5 12 L12 17.5 L6.5 12 L11 12 Z M4 19 L20 19 L20 21 L4 21 Z"
+                                                                         fill="BLACK"
+                                                                         stroke="BLACK"
+                                                                         strokeLineJoin="ROUND"/>
+                                                            </graphic>
+                                                        </Label>
                                                     </children>
                                                 </VBox>
                                             </children>
