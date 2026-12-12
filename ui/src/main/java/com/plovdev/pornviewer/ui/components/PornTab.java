@@ -4,7 +4,7 @@ import com.plovdev.pornviewer.ui.events.ParseCommand;
 import javafx.scene.control.Tab;
 
 public class PornTab extends Tab {
-    private boolean isDirty;
+    private boolean isDirty = true;
     private ParseCommand.TabType tabType;
 
     public PornTab() {

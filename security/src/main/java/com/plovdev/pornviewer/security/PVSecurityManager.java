@@ -18,6 +18,7 @@ public class PVSecurityManager {
     private static final AtomicBoolean isInited = new AtomicBoolean(false);
 
     private PVSecurityManager() {
+        throw new UnsupportedOperationException();
     }
 
     public synchronized static void init() {
