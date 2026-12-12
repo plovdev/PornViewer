@@ -1,11 +1,11 @@
 package com.plovdev.pornviewer.server.handlers;
 
 import com.plovdev.pornviewer.core.http.HttpMethod;
+import com.plovdev.pornviewer.pvvfsupport.videomodel.EncryptedVideo;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoHeader;
 import com.plovdev.pornviewer.server.handlers.helpers.VideoWatchHelper;
 import com.plovdev.pornviewer.server.models.CalculatedVideoParams;
 import com.plovdev.pornviewer.server.models.RequestedChunk;
-import com.plovdev.pornviewer.server.models.VideoRequestSet;
 import com.plovdev.pornviewer.server.utils.RequestUtils;
 import com.plovdev.pornviewer.server.utils.VideoRequestsCache;
 import com.sun.net.httpserver.Headers;
@@ -31,23 +31,23 @@ public class WatchHandler extends AbstractServerHandler {
         String requestedWatchPart = RequestUtils.getRequestedPath("watch", uri);
         if (requestedWatchPart.equals(WATCH_VIDEO)) {
             File requestedFile = RequestUtils.checkFile(exchange, (String) params.get("file"));
-            VideoRequestSet requestSet = VideoRequestsCache.getRequestSet(requestedFile);
+            EncryptedVideo video = VideoRequestsCache.getEncryptedVideo(requestedFile);
 
             if (method == HttpMethod.HEAD) {
                 log.info("Processing HEAD request. Requested file: {}", requestedFile);
-                processHeadRequest(requestedFile, requestSet, exchange);
+                processHeadRequest(requestedFile, video, exchange);
             } else if (method == HttpMethod.GET) {
                 Headers headers = exchange.getRequestHeaders();
                 if (headers != null) {
                     List<String> ranges = headers.get("Range");
                     if (ranges != null && !ranges.isEmpty()) {
                         String range = ranges.getFirst();
-                        processGetRequest(requestedFile, requestSet, RequestedChunk.parseChunk(range, requestedFile.length()), exchange);
+                        processGetRequest(requestedFile, video, RequestedChunk.parseChunk(range, requestedFile.length()), exchange);
                     } else {
-                        processGetRequest(requestedFile, requestSet, RequestedChunk.fullChunk(requestedFile.length() - 1), exchange);
+                        processGetRequest(requestedFile, video, RequestedChunk.fullChunk(requestedFile.length() - 1), exchange);
                     }
                 } else {
-                    processGetRequest(requestedFile, requestSet, RequestedChunk.fullChunk(requestedFile.length() - 1), exchange);
+                    processGetRequest(requestedFile, video, RequestedChunk.fullChunk(requestedFile.length() - 1), exchange);
                 }
             }
         } else if (requestedWatchPart.equals(WATCH_IMAGE)) {
@@ -57,8 +57,8 @@ public class WatchHandler extends AbstractServerHandler {
         }
     }
 
-    private void processHeadRequest(File requestedFile, @NonNull VideoRequestSet requestSet, @NonNull HttpExchange exchange) throws IOException {
-        VideoHeader header = requestSet.encryptedVideo().getVideoHeader();
+    private void processHeadRequest(File requestedFile, @NonNull EncryptedVideo video, @NonNull HttpExchange exchange) throws IOException {
+        VideoHeader header = video.getVideoHeader();
         long contentLength = header.plainVideoSize();
 
         exchange.getResponseHeaders().set("Accept-Ranges", "bytes");
@@ -67,8 +67,8 @@ public class WatchHandler extends AbstractServerHandler {
         exchange.sendResponseHeaders(200, -1);
     }
 
-    private void processGetRequest(@NonNull File requestedFile, @NonNull VideoRequestSet requestSet, @NonNull RequestedChunk chunk, @NonNull HttpExchange exchange) throws IOException {
-        CalculatedVideoParams params = RequestUtils.calculateVideoRequestParameters(exchange, chunk, requestSet, requestedFile.length());
+    private void processGetRequest(@NonNull File requestedFile, @NonNull EncryptedVideo video, @NonNull RequestedChunk chunk, @NonNull HttpExchange exchange) throws IOException {
+        CalculatedVideoParams params = RequestUtils.calculateVideoRequestParameters(exchange, chunk, video, requestedFile.length());
         long contentLength = params.contentLength();
 
         exchange.getResponseHeaders().set("Content-Type", params.mime());
@@ -79,7 +79,7 @@ public class WatchHandler extends AbstractServerHandler {
         exchange.sendResponseHeaders(206, contentLength);
 
         try (BufferedOutputStream os = new BufferedOutputStream(exchange.getResponseBody())) {
-            VideoWatchHelper.transferEncryptedStream(requestedFile, requestSet, params.realStart(), contentLength, os);
+            VideoWatchHelper.transferEncryptedStream(requestedFile, video, params.realStart(), contentLength, os);
         }
     }
 

@@ -1,8 +1,8 @@
 package com.plovdev.pornviewer.server.handlers.helpers;
 
 import com.plovdev.pornviewer.pvvfsupport.read.VideoChunkReader;
+import com.plovdev.pornviewer.pvvfsupport.videomodel.EncryptedVideo;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoChunk;
-import com.plovdev.pornviewer.server.models.VideoRequestSet;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,8 +14,8 @@ import java.io.IOException;
 public class VideoWatchHelper {
     private static final Logger log = LoggerFactory.getLogger(VideoWatchHelper.class);
 
-    public static void transferEncryptedStream(File requestedFile, @NonNull VideoRequestSet requestSet, long startPosition, long length, BufferedOutputStream stream) {
-        try (VideoChunkReader chunkReader = new VideoChunkReader(requestedFile, requestSet.cryptoEngine())) {
+    public static void transferEncryptedStream(File requestedFile, @NonNull EncryptedVideo video, long startPosition, long length, BufferedOutputStream stream) {
+        try (VideoChunkReader chunkReader = new VideoChunkReader(requestedFile, video.getVideoHeader().baseNonce())) {
             long startChunk = startPosition / VideoChunk.PLAIN_CHUNK_SIZE;
             long endChunk = (startPosition + length - 1) / VideoChunk.PLAIN_CHUNK_SIZE;
             long offsetInStartChunk = startPosition % VideoChunk.PLAIN_CHUNK_SIZE;

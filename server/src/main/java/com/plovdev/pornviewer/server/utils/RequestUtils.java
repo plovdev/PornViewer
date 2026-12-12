@@ -1,14 +1,10 @@
 package com.plovdev.pornviewer.server.utils;
 
-import com.plovdev.pornviewer.pvvfsupport.read.PVVFVideoReader;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.EncryptedVideo;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoHeader;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoMetadata;
-import com.plovdev.pornviewer.security.CryptoEngine;
-import com.plovdev.pornviewer.security.PVSecurityManager;
 import com.plovdev.pornviewer.server.models.CalculatedVideoParams;
 import com.plovdev.pornviewer.server.models.RequestedChunk;
-import com.plovdev.pornviewer.server.models.VideoRequestSet;
 import com.plovdev.pornviewer.services.files.PVFileManager;
 import com.sun.net.httpserver.HttpExchange;
 import org.jetbrains.annotations.Contract;
@@ -17,7 +13,6 @@ import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.crypto.Cipher;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -29,11 +24,10 @@ public class RequestUtils {
     private static final Logger log = LoggerFactory.getLogger(RequestUtils.class);
 
     @Contract("_, _, _, _ -> new")
-    public static @NonNull CalculatedVideoParams calculateVideoRequestParameters(HttpExchange exchange, @NonNull RequestedChunk chunk, @NonNull VideoRequestSet requestSet, long fileLength) throws IOException {
+    public static @NonNull CalculatedVideoParams calculateVideoRequestParameters(HttpExchange exchange, @NonNull RequestedChunk chunk, @NonNull EncryptedVideo video, long fileLength) throws IOException {
         long start = chunk.start();
         long end = chunk.end();
 
-        EncryptedVideo video = requestSet.encryptedVideo();
         VideoHeader header = video.getVideoHeader();
         VideoMetadata metadata = video.getVideoMetadata();
 
@@ -66,13 +60,6 @@ public class RequestUtils {
     public static @NonNull String getRequestedPath(String pathName, @NonNull URI uri) {
         String uriStr = uri.toString();
         return uriStr.substring(("/" + pathName + "/").length(), uriStr.indexOf("?"));
-    }
-
-    public static @NonNull VideoRequestSet loadEncryptedVideo(File file) {
-        EncryptedVideo video = PVVFVideoReader.readVideo(file);
-        CryptoEngine engine = new CryptoEngine(Cipher.DECRYPT_MODE, PVSecurityManager.getPassword(), video.getVideoHeader().baseNonce());
-
-        return new VideoRequestSet(video, engine);
     }
 
     public static @NotNull File checkFile(HttpExchange exchange, String filePath) throws IOException {

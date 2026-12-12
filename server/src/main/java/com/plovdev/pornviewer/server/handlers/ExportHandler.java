@@ -2,11 +2,11 @@ package com.plovdev.pornviewer.server.handlers;
 
 import com.google.gson.JsonObject;
 import com.plovdev.pornviewer.core.http.HttpMethod;
+import com.plovdev.pornviewer.pvvfsupport.videomodel.EncryptedVideo;
 import com.plovdev.pornviewer.server.handlers.helpers.VideoWatchHelper;
 import com.plovdev.pornviewer.server.models.CalculatedVideoParams;
 import com.plovdev.pornviewer.server.models.ExportVideoRequest;
 import com.plovdev.pornviewer.server.models.RequestedChunk;
-import com.plovdev.pornviewer.server.models.VideoRequestSet;
 import com.plovdev.pornviewer.server.utils.RequestUtils;
 import com.plovdev.pornviewer.server.utils.ServerSendsUtils;
 import com.plovdev.pornviewer.server.utils.VideoRequestsCache;
@@ -43,10 +43,10 @@ public class ExportHandler extends AbstractServerHandler {
 
         File requestedFile = RequestUtils.checkFile(exchange, request.fileId());
         try (BufferedOutputStream os = new BufferedOutputStream(new FileOutputStream(request.toPath()))) {
-            VideoRequestSet set = VideoRequestsCache.getRequestSet(requestedFile);
-            CalculatedVideoParams videoParams = RequestUtils.calculateVideoRequestParameters(exchange, new RequestedChunk(0, set.encryptedVideo().getVideoHeader().plainVideoSize()), set, requestedFile.length());
+            EncryptedVideo video = VideoRequestsCache.getEncryptedVideo(requestedFile);
+            CalculatedVideoParams videoParams = RequestUtils.calculateVideoRequestParameters(exchange, new RequestedChunk(0, video.getVideoHeader().plainVideoSize()), video, requestedFile.length());
 
-            VideoWatchHelper.transferEncryptedStream(requestedFile, set, videoParams.realStart(), videoParams.contentLength(), os);
+            VideoWatchHelper.transferEncryptedStream(requestedFile, video, videoParams.realStart(), videoParams.contentLength(), os);
             ServerSendsUtils.sendMessage(exchange, 200, formJsonInfo());
         }
     }
