@@ -11,4 +11,5 @@ module pvvfsupport {
     exports com.plovdev.pornviewer.pvvfsupport.write;
     exports com.plovdev.pornviewer.pvvfsupport.videomodel;
     exports com.plovdev.pornviewer.pvvfsupport;
+    exports com.plovdev.pornviewer.pvvfsupport.internal to http;
 }

@@ -3,27 +3,21 @@ package com.plovdev.pornviewer.http.downloading;
 import com.plovdev.pornviewer.core.events.DownloadingType;
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
 import com.plovdev.pornviewer.core.events.VideoDownloadingChannel;
-import com.plovdev.pornviewer.core.exceptions.VideoDownloadingError;
+import com.plovdev.pornviewer.core.exceptions.VideoDownloadingException;
 import com.plovdev.pornviewer.core.http.PornRequest;
 import com.plovdev.pornviewer.core.models.porn.FullVideoInfo;
 import com.plovdev.pornviewer.core.models.video.DownloadedVideoInfo;
 import com.plovdev.pornviewer.core.utils.Globals;
 import com.plovdev.pornviewer.http.providers.PornRequestProvider;
-import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoChunk;
-import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoHeader;
-import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoMetadata;
-import com.plovdev.pornviewer.pvvfsupport.write.PVVFWriter;
-import com.plovdev.pornviewer.security.*;
+import com.plovdev.pornviewer.pvvfsupport.internal.PVVFDownloader;
+import com.plovdev.pornviewer.security.DigestUtils;
 import com.plovdev.pornviewer.services.files.PVFileManager;
-import com.plovdev.pornviewer.services.json.VideoInfoSerializer;
-import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.crypto.Cipher;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 
@@ -42,84 +36,43 @@ public class PornDownloader {
 
     public CompletableFuture<DownloadedVideoInfo> startDownload(long plainVideoSize, FullVideoInfo info, byte[] videoPreview) {
         return CompletableFuture.supplyAsync(() -> {
-            // hashing file name
             String hashedName = DigestUtils.sha256(info.videoUri().toString());
-            String videoId = info.videoId();
             Path output = PVFileManager.getPvDownloadsPath().resolve(Path.of(hashedName));
 
-            // open pvvf writer to write data
-            try (PVVFWriter writer = new PVVFWriter(output)) {
-                // step 1 - write pvvf header:
-                VideoHeader header = prepareAndWriteHeader(writer, plainVideoSize);
+            try (PVVFDownloader downloader = new PVVFDownloader(info, plainVideoSize, output)) {
+                downloader.writeHeader("video/mp4"); // TODO: convert through ffmpeg
 
-                // step 2 - init cipher engine
-                // get ready to encrypt video chunks
-                CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(), header.baseNonce());
+                try (InputStream readStream = requestProvider.requestStream(request)) {
+                    byte[] chunkBuffer = new byte[PLAIN_CHUNK_SIZE];
+                    long totalRead = 0;
+                    int read;
+                    long chunkIndex = 0;
 
-                // step 3 - load, encrypt and save video chunks:
-                loadAndSaveVideoChunks(writer, videoId, engine);
+                    while ((read = readStream.readNBytes(chunkBuffer, 0, PLAIN_CHUNK_SIZE)) > 0) {
+                        downloader.saveChunk(read, chunkBuffer, chunkIndex);
+                        totalRead += read;
+                        chunkIndex++;
+                        GlobalEventManager.broadcastEvent(new VideoDownloadingChannel(info.videoId(), totalRead, DownloadingType.PROCESS));
+                    }
 
-                // step 4 - write pvvf metadata and close writer:
-                prepareAndWriteMetadata(writer, info, videoPreview);
-                GlobalEventManager.broadcastEvent(new VideoDownloadingChannel(videoId, plainVideoSize, DownloadingType.END));
+                    if (plainVideoSize != totalRead) {
+                        throw new IllegalStateException("Size mismatch: expected " + plainVideoSize + ", read " + totalRead);
+                    }
+                }
+
+                downloader.writeMetadata(videoPreview);
+                GlobalEventManager.broadcastEvent(new VideoDownloadingChannel(info.videoId(), plainVideoSize, DownloadingType.END));
                 return new DownloadedVideoInfo(videoPreview, info.title(), info.description(), info.videoUri().toString(), info.timecodes(), info.tagLinks().keySet().stream().toList(), info.videoDuration());
             } catch (Exception e) {
-                GlobalEventManager.broadcastEvent(new VideoDownloadingChannel(videoId, e, DownloadingType.ERROR));
+                try {
+                    Files.deleteIfExists(output);
+                } catch (IOException ex) {
+                    log.error("Unable to delete bad file: ", ex);
+                }
+                GlobalEventManager.broadcastEvent(new VideoDownloadingChannel(info.videoId(), e, DownloadingType.ERROR));
                 log.error("Error to download video: ", e);
-                throw new VideoDownloadingError("Error to download video: ", e);
+                throw new VideoDownloadingException("Error to download video: ", e);
             }
         }, Globals.VIRTUAL_EXECUTOR);
-    }
-
-    private @NonNull VideoHeader prepareAndWriteHeader(@NonNull PVVFWriter writer, long videSize) {
-        long remainder = videSize % PLAIN_CHUNK_SIZE;
-        int lastChunkPaddingSize = (remainder == 0) ? 0 : (int) (PLAIN_CHUNK_SIZE - remainder);
-        String mimeType = PVFileManager.guessMimeType(Path.of(request.path()), "video/mp4");
-        VideoHeader header = VideoHeader.ofOnlyRequired(mimeType, lastChunkPaddingSize, videSize);
-        writer.writeVideoHeader(header);
-        return header;
-    }
-
-    private void loadAndSaveVideoChunks(PVVFWriter writer, String videoId, CryptoEngine engine) {
-        try (InputStream readStream = requestProvider.requestStream(request)) {
-            byte[] chunkBuffer = new byte[PLAIN_CHUNK_SIZE];
-            long totalReaded = 0;
-            int readed;
-            long chunkIndex = 0;
-
-            while ((readed = readStream.readNBytes(chunkBuffer, 0, PLAIN_CHUNK_SIZE)) > 0) {
-                byte[] plainChunk = chunkBuffer;
-                if (readed < PLAIN_CHUNK_SIZE) {
-                    plainChunk = new byte[PLAIN_CHUNK_SIZE];
-                    System.arraycopy(chunkBuffer, 0, plainChunk, 0, readed);
-                }
-                byte[] encryptedWithTag = engine.processChunk(chunkIndex, plainChunk);
-                writer.appendVideoChunk(VideoChunk.ofEncryptedWithTag(chunkIndex, encryptedWithTag));
-
-                totalReaded += readed;
-                chunkIndex++;
-                GlobalEventManager.broadcastEvent(new VideoDownloadingChannel(videoId, totalReaded, DownloadingType.PROCESS));
-            }
-        } catch (IOException e) {
-            log.error("Error while writing chunks: ", e);
-            throw new VideoDownloadingError(e);
-        }
-    }
-
-    private void prepareAndWriteMetadata(@NonNull PVVFWriter writer, FullVideoInfo info, byte[] preview) {
-        byte[] nonce = new byte[VideoMetadata.BASE_NONCE_LENGTH];
-        CryptoUtils.fillRandomBytes(nonce);
-        CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(), nonce); // update nonce to encrypt metadata
-
-        String json = VideoInfoSerializer.serializeInfo(info);
-        byte[] jsonNonce = VideoMetadata.getJsonFullNonce(nonce);
-        byte[] jsonId = VideoMetadata.jsonId();
-        byte[] encryptedJson = engine.processData(json.getBytes(StandardCharsets.UTF_8), jsonNonce, jsonId);
-
-        byte[] previewNonce = VideoMetadata.getPreviewFullNonce(nonce);
-        byte[] previewId = VideoMetadata.previewId();
-        byte[] encryptedPreview = engine.processData(preview, previewNonce, previewId);
-        VideoMetadata metadata = VideoMetadata.ofOnlyRequired(nonce, encryptedJson, encryptedPreview);
-        writer.writeVideoMetadata(metadata);
     }
 }
