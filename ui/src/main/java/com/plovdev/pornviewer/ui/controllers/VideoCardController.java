@@ -35,6 +35,11 @@ public class VideoCardController implements ComponentController {
     @FXML
     private Label durationLabel;
 
+    public void setData(ShortVideoInfo info) {
+        this.videoInfo = info;
+        setupUI();
+    }
+
     public void setupUI() {
         titleLink.setText(videoInfo.title());
 
@@ -43,11 +48,6 @@ public class VideoCardController implements ComponentController {
         viewsLabel.setText(videoInfo.views() + "\uD83D\uDC41︎");
         durationLabel.setText(DurationConverter.toUIString(videoInfo.duration()));
         ImageUtils.drawImageIntoCanvas(videoInfo.picture(), previewImage);
-    }
-
-    public void setData(ShortVideoInfo info) {
-        this.videoInfo = info;
-        setupUI();
     }
 
     @FXML

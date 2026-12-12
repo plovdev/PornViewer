@@ -1,5 +1,7 @@
 package com.plovdev.pornviewer.core.models.porn;
 
+import org.jspecify.annotations.NonNull;
+
 public enum Country {
     RUSSIA("ru", "rus", "russia", "россия", "russian"),
     UKRAINE("ua", "ukr", "ukraine", "украина", "ukrainian"),
@@ -85,5 +87,13 @@ public enum Country {
 
     public String[] getAliases() {
         return aliases;
+    }
+
+    public static @NonNull String stringify(Country country) {
+        if (country == OTHER) {
+            return "";
+        } else {
+            return country.getAliases()[0].toUpperCase();
+        }
     }
 }

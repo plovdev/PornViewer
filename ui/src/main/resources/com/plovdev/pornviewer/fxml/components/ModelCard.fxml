@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <fx:root type="javafx.scene.layout.StackPane"
          fx:id="mainContainer"
+         maxWidth="340.0"
+         prefWidth="340.0"
          xmlns="http://javafx.com"
          xmlns:fx="http://fxml.com"
          onMouseEntered="#onMouseEntered"
@@ -15,38 +16,42 @@
     <children>
         <VBox fx:id="contentBox" spacing="10.0" styleClass="trailer">
             <children>
-                <ImageView fx:id="avatarImage"
-                           preserveRatio="true"
-                           styleClass="video-preview"/>
+                <StackPane minWidth="340.0" prefWidth="340.0" maxWidth="340.0"
+                           minHeight="420.0" prefHeight="420.0" maxHeight="420.0">
+                    <children>
+                        <Canvas fx:id="avatarImage"
+                                height="420.0"
+                                width="340.0"
+                                styleClass="video-preview"/>
+
+                        <HBox fx:id="infoOverlay"
+                              styleClass="model-hover"
+                              visible="false"
+                              StackPane.alignment="BOTTOM_CENTER">
+                            <children>
+                                <Label fx:id="countryLabel" styleClass="model-country"/>
+
+                                <Region HBox.hgrow="ALWAYS"/>
+
+                                <VBox fx:id="actionBox" spacing="10.0">
+                                    <children>
+                                        <Label fx:id="videosLabel" styleClass="marker-download"/>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </HBox>
+                    </children>
+                </StackPane>
 
                 <HBox styleClass="title-box">
                     <children>
                         <Hyperlink fx:id="nameLink"
                                    onAction="#onNameClick"
-                                   styleClass="video-title"/>
+                                   styleClass="video-title"
+                                   wrapText="true"/>
                     </children>
                 </HBox>
             </children>
         </VBox>
-
-        <HBox fx:id="infoOverlay"
-              styleClass="model-hover"
-              visible="false"
-              StackPane.alignment="BOTTOM_CENTER">
-            <StackPane.margin>
-                <Insets bottom="50.0"/>
-            </StackPane.margin>
-            <children>
-                <Label fx:id="countryLabel" styleClass="model-country"/>
-
-                <Region HBox.hgrow="ALWAYS"/>
-
-                <VBox fx:id="actionBox" spacing="10.0">
-                    <children>
-                        <Label fx:id="videosLabel" styleClass="marker-download"/>
-                    </children>
-                </VBox>
-            </children>
-        </HBox>
     </children>
 </fx:root>
