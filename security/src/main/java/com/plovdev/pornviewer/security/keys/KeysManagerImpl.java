@@ -3,7 +3,6 @@ package com.plovdev.pornviewer.security.keys;
 import com.plovdev.pornviewer.core.exceptions.PornViewerException;
 import com.plovdev.pornviewer.security.CryptoUtils;
 import com.plovdev.pornviewer.security.exceptions.PornViewerSecurityException;
-import org.jspecify.annotations.Nullable;
 import org.plovdev.keyer.Keychain;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,7 +10,10 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.Arrays;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -24,12 +26,12 @@ public class KeysManagerImpl implements KeysManager {
     public static final KeysEncoder KEYS_ENCODER = new KeysEncoderImpl();
 
     private static final String REGISTERED_MODULES_PATH = "/registered-modules.list";
-    private static final String USER_PIN_HASH_PATH = "user.pin.hash";
+    private static final String USER_PIN_CIPHER_PATH = "user.pin.hash";
     private static final String MODULE_KEY_PREFIX = "module.key.";
 
     private static List<String> registeredModules;
 
-    public synchronized static void initKeysManager() {
+    public synchronized static void initKeysManager(byte[] pin) {
         if (!isInited.get()) {
             log.info("Collecting registered security modules...");
             try (InputStream stream = KeysManager.class.getResourceAsStream(REGISTERED_MODULES_PATH)) {
@@ -69,44 +71,6 @@ public class KeysManagerImpl implements KeysManager {
     }
 
     /**
-     * Получает хеш пинкода, которым пользователь защитил приложение.
-     *
-     * @return хеш пинкода.
-     */
-    @Override
-    public Optional<byte[]> getUserPinHash() {
-        checkInit();
-        return Optional.ofNullable(KEYCHAIN.getRawPassword(USER_PIN_HASH_PATH));
-    }
-
-    /**
-     * Обновляет пин-код приложения.
-     *
-     * @param pin введеный в ui пинкод, или null если его необходимо удалить.
-     */
-    @Override
-    public void setAppPin(@Nullable String pin) {
-        checkInit();
-        if (pin == null) {
-            log.debug("Deleting user app pin");
-            KEYCHAIN.deletePassword(USER_PIN_HASH_PATH);
-        } else {
-            if (pin.isBlank()) {
-                throw new IllegalArgumentException("App pin is blank!");
-            }
-            char[] appPinChars = pin.toCharArray();
-            byte[] pinHash = KEYS_ENCODER.encode(appPinChars);
-            try {
-                KEYCHAIN.setPassword(USER_PIN_HASH_PATH, pinHash);
-                log.debug("User app pin updates.");
-            } finally {
-                Arrays.fill(pinHash, (byte) 0);
-                Arrays.fill(appPinChars, '\u0000');
-            }
-        }
-    }
-
-    /**
      * Получает ключ для конкретного модуля.
      *
      * @param moduleId идентификатор модуля.
@@ -129,6 +93,7 @@ public class KeysManagerImpl implements KeysManager {
         if (password == null) {
             throw new NoSuchElementException("Password for module " + moduleId + " not found in Keychain!");
         }
+
         return password;
     }
 

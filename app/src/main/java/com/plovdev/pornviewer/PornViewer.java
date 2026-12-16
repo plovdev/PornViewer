@@ -35,7 +35,7 @@ public class PornViewer {
 
         new InitializationManager(args)
                 .addAppInitializer(new FilesInitializer())
-                .addAppInitializer(new SecurityInitializer())
+                .addAppInitializer(new SecurityInitializer(null))
                 .addAppInitializer(new SettingsInitializer())
                 .addAppInitializer(new DatabaseInitializer())
                 .addAppInitializer(new ServerInitializer())
