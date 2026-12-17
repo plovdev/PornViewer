@@ -19,7 +19,7 @@ public class PVSecurityManager {
 
     public synchronized static void init(byte[] pin) {
         if (!isInited.get()) {
-            KeysManagerImpl.initKeysManager(pin);
+            KEYS_MANAGER.initKeysManager(pin);
             KEYS_MANAGER.initKeysIfNotExist();
             isInited.set(true);
         }

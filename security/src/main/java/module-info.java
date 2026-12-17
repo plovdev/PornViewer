@@ -8,6 +8,5 @@ module security {
 
     exports com.plovdev.pornviewer.security.exceptions;
     exports com.plovdev.pornviewer.security.signature;
-    exports com.plovdev.pornviewer.security.keys;
     exports com.plovdev.pornviewer.security;
 }

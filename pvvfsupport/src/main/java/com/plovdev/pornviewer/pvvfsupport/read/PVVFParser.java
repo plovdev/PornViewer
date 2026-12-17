@@ -104,7 +104,7 @@ public class PVVFParser implements AutoCloseable {
 
             // step 7 - check if file pointer is equal header size:
             if (RAF.getFilePointer() != HEADER_SIZE) {
-                throw new IOException("Error parse file header: invalid pointer: " + RAF.getFilePointer());
+                throw new IOException("Error deserialize file header: invalid pointer: " + RAF.getFilePointer());
             }
 
             // step 8 - read mime type

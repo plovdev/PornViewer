@@ -3,7 +3,7 @@ package com.plovdev.pornviewer.ui.events;
 import org.plovdev.eda.ChannelEvent;
 
 public class ParseCommand extends ChannelEvent {
-    public static final String CHANNEL = "app.ui.plugins.parse";
+    public static final String CHANNEL = "app.ui.plugins.deserialize";
 
     public enum TabType {
         HOME, MODELS, FAVORITES, DOWNLOADS

@@ -26,7 +26,7 @@ public class KeysEncoderImpl implements KeysEncoder {
             CryptoUtils.fillRandomBytes(salt);
 
             KeySpec spec = new PBEKeySpec(password, salt, ITERATIONS, KEY_LENGTH);
-            SecretKeyFactory factory = SecretKeyFactory.getInstance(ALGORITHM);
+            SecretKeyFactory factory = SecretKeyFactory.getInstance(CryptoUtils.HASH_ALGORITHM);
             byte[] hash = factory.generateSecret(spec).getEncoded();
 
             try {
@@ -40,7 +40,7 @@ public class KeysEncoderImpl implements KeysEncoder {
                 Arrays.fill(salt, (byte) 0);
             }
         } catch (NoSuchAlgorithmException e) {
-            throw new NoSuchElementException("Algorithm " + ALGORITHM + " not found.", e);
+            throw new NoSuchElementException("Algorithm " + CryptoUtils.HASH_ALGORITHM + " not found.", e);
         } catch (InvalidKeySpecException e) {
             throw new IllegalArgumentException("Key spec is invalid", e);
         } finally {
@@ -62,7 +62,7 @@ public class KeysEncoderImpl implements KeysEncoder {
 
             try {
                 PBEKeySpec spec = new PBEKeySpec(password, salt, ITERATIONS, KEY_LENGTH);
-                SecretKeyFactory factory = SecretKeyFactory.getInstance(ALGORITHM);
+                SecretKeyFactory factory = SecretKeyFactory.getInstance(CryptoUtils.HASH_ALGORITHM);
                 byte[] computedHash = factory.generateSecret(spec).getEncoded();
                 return DigestUtils.isDigestsEquals(storedHash, computedHash);
             } finally {

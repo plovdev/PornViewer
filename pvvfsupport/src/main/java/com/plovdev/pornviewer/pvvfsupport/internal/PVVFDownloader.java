@@ -7,15 +7,14 @@ import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoMetadata;
 import com.plovdev.pornviewer.pvvfsupport.write.PVVFWriter;
 import com.plovdev.pornviewer.security.CryptoEngine;
 import com.plovdev.pornviewer.security.CryptoUtils;
-import com.plovdev.pornviewer.security.DigestUtils;
 import com.plovdev.pornviewer.security.PVSecurityManager;
-import com.plovdev.pornviewer.services.files.PVFileManager;
 import com.plovdev.pornviewer.services.json.VideoInfoSerializer;
 import org.jspecify.annotations.NonNull;
 
 import javax.crypto.Cipher;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 import static com.plovdev.pornviewer.pvvfsupport.videomodel.VideoChunk.PLAIN_CHUNK_SIZE;
 
@@ -29,6 +28,7 @@ public class PVVFDownloader implements AutoCloseable {
     private final FullVideoInfo info;
     private final long plainVideoSize;
     private final PVVFWriter writer;
+    private byte[] baseNonce;
     private CryptoEngine chunksEngine;
 
     public PVVFDownloader(@NonNull FullVideoInfo info, long videoSize, Path output) {
@@ -42,7 +42,8 @@ public class PVVFDownloader implements AutoCloseable {
         int lastChunkPaddingSize = (remainder == 0) ? 0 : (int) (PLAIN_CHUNK_SIZE - remainder);
         VideoHeader header = VideoHeader.ofOnlyRequired(mimeType, lastChunkPaddingSize, plainVideoSize);
         writer.writeVideoHeader(header);
-        chunksEngine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(), header.baseNonce());
+        this.baseNonce = header.baseNonce();
+        chunksEngine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(), baseNonce);
     }
 
     public void saveChunk(int read, byte[] chunkBuffer, long chunkIndex) {
@@ -55,7 +56,7 @@ public class PVVFDownloader implements AutoCloseable {
             plainChunk = new byte[PLAIN_CHUNK_SIZE];
             System.arraycopy(chunkBuffer, 0, plainChunk, 0, read);
         }
-        byte[] encryptedWithTag = chunksEngine.processChunk(chunkIndex, plainChunk);
+        byte[] encryptedWithTag = chunksEngine.processChunk(chunkIndex, baseNonce, plainChunk);
         writer.appendVideoChunk(VideoChunk.ofEncryptedWithTag(chunkIndex, encryptedWithTag));
     }
 
@@ -78,6 +79,7 @@ public class PVVFDownloader implements AutoCloseable {
 
     @Override
     public void close() {
+        Arrays.fill(baseNonce, (byte) 0);
         writer.close();
     }
 }

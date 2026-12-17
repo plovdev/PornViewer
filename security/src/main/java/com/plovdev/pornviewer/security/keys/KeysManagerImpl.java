@@ -1,7 +1,8 @@
 package com.plovdev.pornviewer.security.keys;
 
 import com.plovdev.pornviewer.core.exceptions.PornViewerException;
-import com.plovdev.pornviewer.security.CryptoUtils;
+import com.plovdev.pornviewer.security.CryptoEngine;
+import com.plovdev.pornviewer.security.dto.DEK;
 import com.plovdev.pornviewer.security.exceptions.PornViewerSecurityException;
 import org.plovdev.keyer.Keychain;
 import org.slf4j.Logger;
@@ -21,27 +22,33 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class KeysManagerImpl implements KeysManager {
     private static final Logger log = LoggerFactory.getLogger(KeysManagerImpl.class);
-    private static final Keychain KEYCHAIN = Keychain.getKeychain(KeysManager.class);
-    private static final AtomicBoolean isInited = new AtomicBoolean(false);
-    public static final KeysEncoder KEYS_ENCODER = new KeysEncoderImpl();
+    private static final Keychain KEYCHAIN = Keychain.getKeychain("com.plovdev.pornviewer.PornViewer");
 
     private static final String REGISTERED_MODULES_PATH = "/registered-modules.list";
     private static final String USER_PIN_CIPHER_PATH = "user.pin.hash";
     private static final String MODULE_KEY_PREFIX = "module.key.";
 
-    private static List<String> registeredModules;
+    private final AtomicBoolean isInited = new AtomicBoolean(false);
+    private List<String> registeredModules;
+    private byte[] appPin;
 
-    public synchronized static void initKeysManager(byte[] pin) {
+    @Override
+    public synchronized void initKeysManager(byte[] pin) {
         if (!isInited.get()) {
-            log.info("Collecting registered security modules...");
-            try (InputStream stream = KeysManager.class.getResourceAsStream(REGISTERED_MODULES_PATH)) {
-                String[] modules = new String(Objects.requireNonNull(stream).readAllBytes(), StandardCharsets.UTF_8).split(",");
-                registeredModules = Arrays.stream(modules).map(moduleId -> moduleId.trim().toLowerCase()).toList();
-                log.debug("Collected modules: {}", registeredModules);
+            try {
+                log.info("Collecting registered security modules...");
+                try (InputStream stream = KeysManager.class.getResourceAsStream(REGISTERED_MODULES_PATH)) {
+                    String[] modules = new String(Objects.requireNonNull(stream).readAllBytes(), StandardCharsets.UTF_8).split(",");
+                    registeredModules = Arrays.stream(modules).map(moduleId -> moduleId.trim().toLowerCase()).toList();
+                    log.debug("Collected modules: {}", registeredModules);
+                }
+                this.appPin = pin;
+                isInited.set(true);
             } catch (IOException e) {
                 throw new PornViewerException("Can't collect registred security modules", e);
+            } catch (Exception e) {
+                throw new PornViewerException("Can't init keys manager", e);
             }
-            isInited.set(true);
         }
     }
 
@@ -57,13 +64,8 @@ public class KeysManagerImpl implements KeysManager {
             String moduleIdKey = MODULE_KEY_PREFIX + moduleId;
             byte[] exist = KEYCHAIN.getRawPassword(moduleIdKey);
             if (exist == null) {
-                byte[] moduleKey = new byte[32];
-                try {
-                    CryptoUtils.fillRandomBytes(moduleKey);
-                    KEYCHAIN.setPassword(moduleIdKey, moduleKey);
-                } finally {
-                    Arrays.fill(moduleKey, (byte) 0);
-                }
+                boolean encrypted = appPin != null;
+                KEYCHAIN.setPassword(moduleIdKey, DEK.serialize(DEK.generate(encrypted, appPin, moduleId)));
             } else {
                 Arrays.fill(exist, (byte) 0);
             }
@@ -94,10 +96,19 @@ public class KeysManagerImpl implements KeysManager {
             throw new NoSuchElementException("Password for module " + moduleId + " not found in Keychain!");
         }
 
-        return password;
+        try (DEK dek = DEK.deserialize(password)) {
+            if (dek.encrypted()) {
+                if (appPin == null) {
+                    throw new PornViewerSecurityException("AppPin is empty, but DEK is encrypted!");
+                }
+                return CryptoEngine.decryptData(appPin, dek.salt(), dek.nonce(), moduleId.getBytes(StandardCharsets.US_ASCII), dek.data());
+            } else {
+                return dek.data();
+            }
+        }
     }
 
-    private static void checkInit() {
+    private void checkInit() {
         if (!isInited.get()) {
             throw new IllegalStateException("Key manager not initialized");
         }

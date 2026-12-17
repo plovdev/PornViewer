@@ -10,20 +10,17 @@ import java.io.File;
 public class VideoChunkReader implements AutoCloseable {
     private final PVVFParser pvvfParser;
     private final CryptoEngine engine;
+    private final byte[] baseNonce;
 
     public VideoChunkReader(File file, byte[] baseNonce) {
         pvvfParser = new PVVFParser(file);
+        this.baseNonce = baseNonce;
         engine = new CryptoEngine(Cipher.DECRYPT_MODE, PVSecurityManager.getPassword(), baseNonce);
-    }
-
-    public VideoChunkReader(File file, CryptoEngine engine) {
-        pvvfParser = new PVVFParser(file);
-        this.engine = engine;
     }
 
     public byte[] readEncryptedChunk(long chunkIndex) {
         VideoChunk chunk = pvvfParser.parseVideoChunk(chunkIndex);
-        return engine.processChunk(chunkIndex, chunk.prepareChunk());
+        return engine.processChunk(chunkIndex, chunk.prepareChunk(), baseNonce);
     }
 
     @Override

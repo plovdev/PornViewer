@@ -5,6 +5,8 @@ package com.plovdev.pornviewer.security.keys;
  * Предоставляет доступ к необходимым приложению ключам.
  */
 public interface KeysManager {
+    void initKeysManager(byte[] pin);
+
     /**
      * Инициализирует ключи для каждого модуля, если они не созданы.
      */

@@ -17,7 +17,8 @@ import java.util.Arrays;
 
 public class CryptoUtils {
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-    public static final String ALGORITHM = "PBKDF2WithHmacSHA256";
+    public static final String HASH_ALGORITHM = "PBKDF2WithHmacSHA256";
+    public static final String CIPHER_ALGORITHM = "ChaCha20-Poly1305/None/NoPadding";
 
     public static final int ITERATIONS = 310_000;
     public static final int KEY_LENGTH = 256;
@@ -30,7 +31,7 @@ public class CryptoUtils {
         char[] passwordChars = CharsUtils.bytesToCharsUTF_16LE(password);
         try {
             KeySpec spec = new PBEKeySpec(passwordChars, salt, ITERATIONS, KEY_LENGTH);
-            SecretKeyFactory factory = SecretKeyFactory.getInstance(ALGORITHM);
+            SecretKeyFactory factory = SecretKeyFactory.getInstance(HASH_ALGORITHM);
             byte[] key = factory.generateSecret(spec).getEncoded();
             SecretKeySpec result = new SecretKeySpec(key, "ChaCha20");
             Arrays.fill(key, (byte) 0);
