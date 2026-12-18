@@ -67,17 +67,16 @@ public class CryptoEngine {
         }
     }
 
-    public static byte[] decryptData(byte[] password, byte[] salt, byte[] nonce, byte[] id, byte[] data) {
-        return processData(Cipher.DECRYPT_MODE, password, salt, nonce, id, data);
+    public static byte[] decryptData(SecretKeySpec spec, byte[] nonce, byte[] id, byte[] data) {
+        return processData(Cipher.DECRYPT_MODE, spec, nonce, id, data);
     }
 
-    public static byte[] encryptData(byte[] password, byte[] salt, byte[] nonce, byte[] id, byte[] data) {
-        return processData(Cipher.ENCRYPT_MODE, password, salt, nonce, id, data);
+    public static byte[] encryptData(SecretKeySpec spec, byte[] nonce, byte[] id, byte[] data) {
+        return processData(Cipher.ENCRYPT_MODE, spec, nonce, id, data);
     }
 
-    private static byte[] processData(int mode, byte[] password, byte[] salt, byte[] nonce, byte[] id, byte[] data) {
+    private static byte[] processData(int mode, SecretKeySpec spec, byte[] nonce, byte[] id, byte[] data) {
         try {
-            SecretKeySpec spec = CryptoUtils.createSecretKeySpecFromPassword(password, salt);
             return prepareCipher(mode, spec, nonce, id).doFinal(data);
         } catch (Exception e) {
             throw new PornViewerSecurityException(e);

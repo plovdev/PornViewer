@@ -2,12 +2,15 @@ package com.plovdev.pornviewer.security.keys;
 
 import com.plovdev.pornviewer.core.exceptions.PornViewerException;
 import com.plovdev.pornviewer.security.CryptoEngine;
+import com.plovdev.pornviewer.security.CryptoUtils;
 import com.plovdev.pornviewer.security.dto.DEK;
 import com.plovdev.pornviewer.security.exceptions.PornViewerSecurityException;
+import org.jspecify.annotations.NonNull;
 import org.plovdev.keyer.Keychain;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -25,12 +28,12 @@ public class KeysManagerImpl implements KeysManager {
     private static final Keychain KEYCHAIN = Keychain.getKeychain("com.plovdev.pornviewer.PornViewer");
 
     private static final String REGISTERED_MODULES_PATH = "/registered-modules.list";
-    private static final String USER_PIN_CIPHER_PATH = "user.pin.hash";
-    private static final String MODULE_KEY_PREFIX = "module.key.";
+    private static final String DEK_COMMON_SALT = "dek.common-salt";
+    private static final String MODULE_KEY_PREFIX = "dek.";
 
     private final AtomicBoolean isInited = new AtomicBoolean(false);
     private List<String> registeredModules;
-    private byte[] appPin;
+    private SecretKeySpec BASE_KEY;
 
     @Override
     public synchronized void initKeysManager(byte[] pin) {
@@ -42,13 +45,31 @@ public class KeysManagerImpl implements KeysManager {
                     registeredModules = Arrays.stream(modules).map(moduleId -> moduleId.trim().toLowerCase()).toList();
                     log.debug("Collected modules: {}", registeredModules);
                 }
-                this.appPin = pin;
+                if (pin != null) {
+                    BASE_KEY = CryptoUtils.createSecretKeySpecFromPassword(pin, getCommonDEKSalt());
+                }
                 isInited.set(true);
             } catch (IOException e) {
                 throw new PornViewerException("Can't collect registred security modules", e);
             } catch (Exception e) {
                 throw new PornViewerException("Can't init keys manager", e);
             }
+        }
+    }
+
+    private byte @NonNull [] getCommonDEKSalt() {
+        byte[] existSalt = KEYCHAIN.getRawPassword(DEK_COMMON_SALT);
+        if (existSalt == null) {
+            byte[] salt = new byte[16];
+            CryptoUtils.fillRandomBytes(salt);
+            KEYCHAIN.setPassword(DEK_COMMON_SALT, salt);
+            return salt;
+        } else {
+            if (existSalt.length != 16) {
+                Arrays.fill(existSalt, (byte) 0);
+                throw new PornViewerSecurityException(new IllegalArgumentException("Exist common DEK salt length != 16"));
+            }
+            return existSalt;
         }
     }
 
@@ -64,8 +85,8 @@ public class KeysManagerImpl implements KeysManager {
             String moduleIdKey = MODULE_KEY_PREFIX + moduleId;
             byte[] exist = KEYCHAIN.getRawPassword(moduleIdKey);
             if (exist == null) {
-                boolean encrypted = appPin != null;
-                KEYCHAIN.setPassword(moduleIdKey, DEK.serialize(DEK.generate(encrypted, appPin, moduleId)));
+                boolean encrypted = BASE_KEY != null;
+                KEYCHAIN.setPassword(moduleIdKey, DEK.serialize(DEK.generate(encrypted, moduleId, BASE_KEY)));
             } else {
                 Arrays.fill(exist, (byte) 0);
             }
@@ -98,10 +119,10 @@ public class KeysManagerImpl implements KeysManager {
 
         try (DEK dek = DEK.deserialize(password)) {
             if (dek.encrypted()) {
-                if (appPin == null) {
+                if (BASE_KEY == null) {
                     throw new PornViewerSecurityException("AppPin is empty, but DEK is encrypted!");
                 }
-                return CryptoEngine.decryptData(appPin, dek.salt(), dek.nonce(), moduleId.getBytes(StandardCharsets.US_ASCII), dek.data());
+                return CryptoEngine.decryptData(BASE_KEY, dek.nonce(), moduleId.getBytes(StandardCharsets.US_ASCII), dek.data());
             } else {
                 return dek.data();
             }

@@ -6,6 +6,7 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Objects;
@@ -15,14 +16,14 @@ public record DEK(boolean encrypted, byte @Nullable [] salt, byte @Nullable [] n
     private static final int FLAG_ENCRYPTED = 0;
     private static final int FLAG_UNENCRYPTED = 1;
 
-    public static @NonNull DEK generate(boolean encrypted, byte[] password, String moduleId) {
+    public static @NonNull DEK generate(boolean encrypted, String moduleId, SecretKeySpec keySpec) {
         byte[] salt = null;
         byte[] nonce = null;
         byte[] data;
 
         if (encrypted) {
-            if (password == null || password.length < 32) {
-                throw new IllegalArgumentException("Password is empty");
+            if (keySpec == null) {
+                throw new IllegalArgumentException("SecretKeySpec is null");
             }
 
             salt = new byte[16];
@@ -34,7 +35,7 @@ public record DEK(boolean encrypted, byte @Nullable [] salt, byte @Nullable [] n
             byte[] raw = new byte[32];
             try {
                 CryptoUtils.fillRandomBytes(raw);
-                data = CryptoEngine.encryptData(password, salt, nonce, moduleId.getBytes(StandardCharsets.US_ASCII), raw);
+                data = CryptoEngine.encryptData(keySpec, nonce, moduleId.getBytes(StandardCharsets.US_ASCII), raw);
             } finally {
                 Arrays.fill(raw, (byte) 0);
             }
