@@ -25,6 +25,7 @@ public class VideoChunkReader implements AutoCloseable {
 
     @Override
     public void close() {
+        engine.close();
         pvvfParser.close();
     }
 }

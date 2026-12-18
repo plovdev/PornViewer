@@ -1,0 +1,134 @@
+package com.plovdev.pornviewer.security.keys.utils;
+
+import com.plovdev.pornviewer.core.exceptions.PornViewerException;
+import com.plovdev.pornviewer.core.utils.Globals;
+import com.plovdev.pornviewer.security.CryptoUtils;
+import com.plovdev.pornviewer.security.dto.DEK;
+import com.plovdev.pornviewer.security.dto.PVSecretKeySpec;
+import com.plovdev.pornviewer.security.exceptions.PornViewerSecurityException;
+import org.jspecify.annotations.NonNull;
+import org.plovdev.keyer.Keychain;
+
+import java.security.NoSuchAlgorithmException;
+import java.security.spec.InvalidKeySpecException;
+import java.util.Arrays;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+
+import static com.plovdev.pornviewer.security.CryptoEngine.decryptData;
+import static com.plovdev.pornviewer.security.CryptoEngine.encryptData;
+
+public final class KeysUtils {
+    public static final Keychain KEYCHAIN = Keychain.getKeychain("com.plovdev.pornviewer.PornViewer");
+
+    public static final String REGISTERED_MODULES_PATH = "/registered-modules.list";
+    public static final String INTERNAL_DEK_ID = "pornviewer-internal";
+    public static final String INTERNAL_DEK = "dek." + INTERNAL_DEK_ID;
+    public static final String DEK_COMMON_SALT = "dek.common-salt";
+    public static final String MODULE_KEY_PREFIX = "dek.";
+
+    public static byte @NonNull [] getCommonDEKSalt() {
+        byte[] existSalt = KEYCHAIN.getRawPassword(DEK_COMMON_SALT);
+        if (existSalt == null) {
+            byte[] salt = new byte[16];
+            CryptoUtils.fillRandomBytes(salt);
+            KEYCHAIN.setPassword(DEK_COMMON_SALT, salt);
+            return salt;
+        } else {
+            if (existSalt.length != 16) {
+                Arrays.fill(existSalt, (byte) 0);
+                throw new PornViewerSecurityException(new IllegalArgumentException("Exist common DEK salt length != 16"));
+            }
+            return existSalt;
+        }
+    }
+
+    public static synchronized boolean verifyAppPin(byte[] pin) {
+        byte[] internalDek = KEYCHAIN.getRawPassword(INTERNAL_DEK);
+        if (internalDek == null || internalDek.length < 33) {
+            if (pin != null) {
+                Arrays.fill(pin, (byte) 0);
+            }
+            throw new NullPointerException("Internal DEK is empty"); // In first start, application start without pin, and init internal dek
+        }
+
+        try (DEK dek = DEK.deserialize(internalDek)) {
+            if (!dek.encrypted()) {
+                return true;
+            } else {
+                if (pin == null || pin.length == 0) {
+                    throw new PornViewerSecurityException(new NullPointerException("Received app is null"));
+                }
+                try {
+                    decryptData(CryptoUtils.secretKeyFromPin(pin, getCommonDEKSalt()), dek.nonce(), INTERNAL_DEK_ID, internalDek);
+                    return true;
+                } catch (PornViewerException e) {
+                    throw e;
+                } catch (InvalidKeySpecException | NoSuchAlgorithmException e) {
+                    throw new PornViewerSecurityException("Unable to create Secret Key to decrypt intenal DEK");
+                } catch (Exception e) {
+                    return false;
+                }
+            }
+        }
+    }
+
+    public static void updateAppPin(Set<String> colelctedKeys, PVSecretKeySpec oldPinSpec, PVSecretKeySpec newPinSpec) {
+        if (colelctedKeys == null || colelctedKeys.isEmpty()) {
+            throw new NullPointerException("Registered keys is empty");
+        }
+
+        CountDownLatch updaterLatch = new CountDownLatch(colelctedKeys.size());
+        for (String keyId : colelctedKeys) {
+            Globals.executeVirtual(() -> updateDEK(updaterLatch, keyId, oldPinSpec, newPinSpec));
+        }
+
+        try {
+            updaterLatch.await();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void updateDEK(CountDownLatch latch, String name, PVSecretKeySpec oldPin, PVSecretKeySpec newPin) {
+        String alias = MODULE_KEY_PREFIX + name;
+        try (DEK dek = DEK.deserialize(KEYCHAIN.getRawPassword(alias))) {
+            if (!dek.encrypted() && newPin == null) {
+                return;
+            }
+
+            byte[] dekData = dek.data();
+            try {
+                if (dek.encrypted() && newPin == null) {
+                    byte[] rawDek = decryptData(oldPin, dek.nonce(), name, dekData);
+                    KEYCHAIN.setPassword(alias, DEK.wrapRaw(rawDek));
+                    return;
+                }
+
+                if (dek.encrypted()) {
+                    byte[] rawDek = decryptData(oldPin, dek.nonce(), name, dekData);
+                    try {
+                        saveEncrypted(newPin, name, alias, rawDek);
+                    } finally {
+                        Arrays.fill(rawDek, (byte) 0);
+                    }
+                } else {
+                    saveEncrypted(newPin, name, alias, dekData);
+                }
+            } finally {
+                Arrays.fill(dekData, (byte) 0);
+            }
+        } finally {
+            latch.countDown();
+        }
+    }
+
+    private static void saveEncrypted(PVSecretKeySpec spec, String name, String alias, byte[] rawDek) {
+        byte[] nonce = new byte[12];
+        CryptoUtils.fillRandomBytes(nonce);
+
+        byte[] encDek = encryptData(spec, nonce, name, rawDek);
+        KEYCHAIN.setPassword(alias, DEK.serialize(new DEK(true, nonce, encDek)));
+    }
+}

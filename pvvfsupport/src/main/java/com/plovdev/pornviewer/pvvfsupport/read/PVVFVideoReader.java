@@ -1,11 +1,11 @@
 package com.plovdev.pornviewer.pvvfsupport.read;
 
+import com.plovdev.pornviewer.core.models.video.DownloadedVideoInfo;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.EncryptedVideo;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoHeader;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoMetadata;
 import com.plovdev.pornviewer.security.CryptoEngine;
 import com.plovdev.pornviewer.security.PVSecurityManager;
-import com.plovdev.pornviewer.core.models.video.DownloadedVideoInfo;
 import com.plovdev.pornviewer.services.json.VideoInfoSerializer;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,17 +36,18 @@ public class PVVFVideoReader {
         try (PVVFParser pvvfParser = new PVVFParser(file)) {
             EncryptedVideo video = pvvfParser.collectEncryptedVideo();
             VideoMetadata metadata = video.getVideoMetadata();
-            CryptoEngine engine = new CryptoEngine(Cipher.DECRYPT_MODE, PVSecurityManager.getPassword(), metadata.salt());
 
-            byte[] decryptedJson = engine.processData(metadata.encryptedJson(), metadata.jsonNonce(), VideoMetadata.jsonId());
-            String json = new String(decryptedJson, StandardCharsets.UTF_8);
+            try (CryptoEngine engine = new CryptoEngine(Cipher.DECRYPT_MODE, PVSecurityManager.getPassword(), metadata.salt())) {
+                byte[] decryptedJson = engine.processData(metadata.encryptedJson(), metadata.jsonNonce(), VideoMetadata.jsonId());
+                String json = new String(decryptedJson, StandardCharsets.UTF_8);
 
-            DownloadedVideoInfo info = VideoInfoSerializer.deserializeInfo(json);
+                DownloadedVideoInfo info = VideoInfoSerializer.deserializeInfo(json);
 
-            byte[] decryptedPreview = engine.processData(metadata.encryptedPreview(), metadata.previewNonce(), VideoMetadata.previewId());
-            info.setPreviewBytes(decryptedPreview);
+                byte[] decryptedPreview = engine.processData(metadata.encryptedPreview(), metadata.previewNonce(), VideoMetadata.previewId());
+                info.setPreviewBytes(decryptedPreview);
 
-            return info;
+                return info;
+            }
         }
     }
 }

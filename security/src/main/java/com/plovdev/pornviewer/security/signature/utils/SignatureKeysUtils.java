@@ -1,6 +1,7 @@
-package com.plovdev.pornviewer.security.signature;
+package com.plovdev.pornviewer.security.signature.utils;
 
 import com.plovdev.pornviewer.security.exceptions.PornViewerSecurityException;
+import com.plovdev.pornviewer.security.signature.SignatureUtils;
 
 import java.math.BigInteger;
 import java.security.KeyFactory;

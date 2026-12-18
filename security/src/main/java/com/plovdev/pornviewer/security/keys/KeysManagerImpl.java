@@ -4,36 +4,36 @@ import com.plovdev.pornviewer.core.exceptions.PornViewerException;
 import com.plovdev.pornviewer.security.CryptoEngine;
 import com.plovdev.pornviewer.security.CryptoUtils;
 import com.plovdev.pornviewer.security.dto.DEK;
+import com.plovdev.pornviewer.security.dto.PVSecretKeySpec;
 import com.plovdev.pornviewer.security.exceptions.PornViewerSecurityException;
-import org.jspecify.annotations.NonNull;
-import org.plovdev.keyer.Keychain;
+import com.plovdev.pornviewer.security.keys.utils.KeysUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.NoSuchAlgorithmException;
+import java.security.spec.InvalidKeySpecException;
 import java.util.Arrays;
-import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
+
+import static com.plovdev.pornviewer.security.keys.utils.KeysUtils.*;
 
 /**
  * Реализация KeysManager. Обязательно требует инициализации для показа состояния приложения.
  */
 public class KeysManagerImpl implements KeysManager {
     private static final Logger log = LoggerFactory.getLogger(KeysManagerImpl.class);
-    private static final Keychain KEYCHAIN = Keychain.getKeychain("com.plovdev.pornviewer.PornViewer");
-
-    private static final String REGISTERED_MODULES_PATH = "/registered-modules.list";
-    private static final String DEK_COMMON_SALT = "dek.common-salt";
-    private static final String MODULE_KEY_PREFIX = "dek.";
 
     private final AtomicBoolean isInited = new AtomicBoolean(false);
-    private List<String> registeredModules;
-    private SecretKeySpec BASE_KEY;
+    private Set<String> registeredModules;
+    private final AtomicReference<PVSecretKeySpec> BASE_KEY_REF = new AtomicReference<>(null);
 
     @Override
     public synchronized void initKeysManager(byte[] pin) {
@@ -42,11 +42,11 @@ public class KeysManagerImpl implements KeysManager {
                 log.info("Collecting registered security modules...");
                 try (InputStream stream = KeysManager.class.getResourceAsStream(REGISTERED_MODULES_PATH)) {
                     String[] modules = new String(Objects.requireNonNull(stream).readAllBytes(), StandardCharsets.UTF_8).split(",");
-                    registeredModules = Arrays.stream(modules).map(moduleId -> moduleId.trim().toLowerCase()).toList();
+                    registeredModules = Arrays.stream(modules).map(moduleId -> moduleId.trim().toLowerCase()).collect(Collectors.toSet());
                     log.debug("Collected modules: {}", registeredModules);
                 }
                 if (pin != null) {
-                    BASE_KEY = CryptoUtils.createSecretKeySpecFromPassword(pin, getCommonDEKSalt());
+                    BASE_KEY_REF.set(CryptoUtils.secretKeyFromPin(pin, KeysUtils.getCommonDEKSalt()));
                 }
                 isInited.set(true);
             } catch (IOException e) {
@@ -54,22 +54,6 @@ public class KeysManagerImpl implements KeysManager {
             } catch (Exception e) {
                 throw new PornViewerException("Can't init keys manager", e);
             }
-        }
-    }
-
-    private byte @NonNull [] getCommonDEKSalt() {
-        byte[] existSalt = KEYCHAIN.getRawPassword(DEK_COMMON_SALT);
-        if (existSalt == null) {
-            byte[] salt = new byte[16];
-            CryptoUtils.fillRandomBytes(salt);
-            KEYCHAIN.setPassword(DEK_COMMON_SALT, salt);
-            return salt;
-        } else {
-            if (existSalt.length != 16) {
-                Arrays.fill(existSalt, (byte) 0);
-                throw new PornViewerSecurityException(new IllegalArgumentException("Exist common DEK salt length != 16"));
-            }
-            return existSalt;
         }
     }
 
@@ -85,8 +69,8 @@ public class KeysManagerImpl implements KeysManager {
             String moduleIdKey = MODULE_KEY_PREFIX + moduleId;
             byte[] exist = KEYCHAIN.getRawPassword(moduleIdKey);
             if (exist == null) {
-                boolean encrypted = BASE_KEY != null;
-                KEYCHAIN.setPassword(moduleIdKey, DEK.serialize(DEK.generate(encrypted, moduleId, BASE_KEY)));
+                boolean encrypted = BASE_KEY_REF.get() != null;
+                KEYCHAIN.setPassword(moduleIdKey, DEK.serialize(DEK.generate(encrypted, moduleId, BASE_KEY_REF.get())));
             } else {
                 Arrays.fill(exist, (byte) 0);
             }
@@ -119,13 +103,31 @@ public class KeysManagerImpl implements KeysManager {
 
         try (DEK dek = DEK.deserialize(password)) {
             if (dek.encrypted()) {
-                if (BASE_KEY == null) {
+                if (BASE_KEY_REF.get() == null) {
                     throw new PornViewerSecurityException("AppPin is empty, but DEK is encrypted!");
                 }
-                return CryptoEngine.decryptData(BASE_KEY, dek.nonce(), moduleId.getBytes(StandardCharsets.US_ASCII), dek.data());
+                return CryptoEngine.decryptData(BASE_KEY_REF.get(), dek.nonce(), moduleId, dek.data());
             } else {
                 return dek.data();
             }
+        }
+    }
+
+    @Override
+    public boolean verifyPin(byte[] pin) {
+        return KeysUtils.verifyAppPin(pin);
+    }
+
+    @Override
+    public void updateAppPin(byte[] newPin) {
+        checkInit();
+        try {
+            PVSecretKeySpec pinSpec = newPin == null ? null : CryptoUtils.secretKeyFromPin(newPin, getCommonDEKSalt());
+            KeysUtils.updateAppPin(registeredModules, BASE_KEY_REF.get(), pinSpec);
+            BASE_KEY_REF.get().destroy();
+            BASE_KEY_REF.set(pinSpec);
+        } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
+            throw new IllegalArgumentException("Invalid pin spec: ", e);
         }
     }
 

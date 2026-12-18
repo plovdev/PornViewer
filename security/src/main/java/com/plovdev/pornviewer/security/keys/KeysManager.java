@@ -19,4 +19,8 @@ public interface KeysManager {
      * @return ключ конкретного модуля.
      */
     byte[] getKeyForModule(String moduleId);
+
+    boolean verifyPin(byte[] pin);
+
+    void updateAppPin(byte[] newPin);
 }

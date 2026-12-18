@@ -63,25 +63,29 @@ public class PVVFDownloader implements AutoCloseable {
     public void writeMetadata(byte[] preview) {
         byte[] salt = new byte[CryptoUtils.SALT_LENGTH];
         CryptoUtils.fillRandomBytes(salt);
-        CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(), salt);
 
-        byte[] jsonNonce = new byte[VideoMetadata.NONCE_LENGTH];
-        CryptoUtils.fillRandomBytes(jsonNonce);
-        byte[] previewNonce = new byte[VideoMetadata.NONCE_LENGTH];
-        CryptoUtils.fillRandomBytes(previewNonce);
+        try (CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(), salt)) {
+            byte[] jsonNonce = new byte[VideoMetadata.NONCE_LENGTH];
+            CryptoUtils.fillRandomBytes(jsonNonce);
+            byte[] previewNonce = new byte[VideoMetadata.NONCE_LENGTH];
+            CryptoUtils.fillRandomBytes(previewNonce);
 
-        String json = VideoInfoSerializer.serializeInfo(info);
-        byte[] jsonId = VideoMetadata.jsonId();
-        byte[] encryptedJson = engine.processData(json.getBytes(StandardCharsets.UTF_8), jsonNonce, jsonId);
-        byte[] previewId = VideoMetadata.previewId();
-        byte[] encryptedPreview = engine.processData(preview, previewNonce, previewId);
+            String json = VideoInfoSerializer.serializeInfo(info);
+            byte[] jsonId = VideoMetadata.jsonId();
+            byte[] encryptedJson = engine.processData(json.getBytes(StandardCharsets.UTF_8), jsonNonce, jsonId);
+            byte[] previewId = VideoMetadata.previewId();
+            byte[] encryptedPreview = engine.processData(preview, previewNonce, previewId);
 
-        VideoMetadata metadata = VideoMetadata.ofOnlyRequired(jsonNonce, previewNonce, salt, encryptedJson, encryptedPreview);
-        writer.writeVideoMetadata(metadata);
+            VideoMetadata metadata = VideoMetadata.ofOnlyRequired(jsonNonce, previewNonce, salt, encryptedJson, encryptedPreview);
+            writer.writeVideoMetadata(metadata);
+        }
     }
 
     @Override
     public void close() {
+        if (chunksEngine != null) {
+            chunksEngine.close();
+        }
         Arrays.fill(baseNonce, (byte) 0);
         writer.close();
     }
