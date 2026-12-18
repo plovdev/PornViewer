@@ -6,8 +6,6 @@ import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoChunk;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoHeader;
 import com.plovdev.pornviewer.pvvfsupport.videomodel.VideoMetadata;
 import org.jspecify.annotations.NonNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.*;
 import java.nio.charset.Charset;
@@ -19,8 +17,6 @@ import static com.plovdev.pornviewer.pvvfsupport.videomodel.VideoHeader.HEADER_S
 import static com.plovdev.pornviewer.pvvfsupport.videomodel.VideoHeader.MAGIC_NUMBER;
 
 public class PVVFWriter implements AutoCloseable {
-    private static final Logger log = LoggerFactory.getLogger(PVVFWriter.class);
-
     /**
      * Charset to string decoding
      */
@@ -78,7 +74,10 @@ public class PVVFWriter implements AutoCloseable {
             // step 6 - write nonce:
             writeStream.write(videoHeader.baseNonce());
 
-            // step 7 - write mime type string:
+            // step 7 - write nonce:
+            writeStream.write(videoHeader.salt());
+
+            // step 8 - write mime type string:
             writeStream.write(videoHeader.mime().getBytes(IO_CHARSET));
         } catch (IOException e) {
             throw new PVVFException("Error to write video header", e);
@@ -92,7 +91,7 @@ public class PVVFWriter implements AutoCloseable {
             /*
             Задача записать блок с метаданными:
             1 - размеры данных в метадате
-            2 - metadata nonce
+            2 - metadata nonce, salt
             3 - данные с их ChaCha20-tag'ами
              */
 
@@ -101,16 +100,15 @@ public class PVVFWriter implements AutoCloseable {
             writeStream.writeInt(toWrite.encryptedJsonSize());
             writeStream.writeInt(toWrite.encryptedPreviewSize());
 
-            // base nonce
-            writeStream.write(toWrite.metadataNonce());
+            // JSON nonce
+            writeStream.write(toWrite.jsonNonce());
+            // preview nonce
+            writeStream.write(toWrite.previewNonce());
 
-            // write JSON and tag:
+            // write JSON:
             writeStream.write(toWrite.encryptedJson());
-            writeStream.write(toWrite.jsonTag());
-
-            // read preview and tag:
+            // read preview:
             writeStream.write(toWrite.encryptedPreview());
-            writeStream.write(toWrite.previewTag());
 
             writeStream.flush();
         } catch (IOException e) {
@@ -145,16 +143,15 @@ public class PVVFWriter implements AutoCloseable {
             RAF.writeInt(toWrite.encryptedJsonSize());
             RAF.writeInt(toWrite.encryptedPreviewSize());
 
-            // base nonce
-            RAF.write(toWrite.metadataNonce());
+            // JSON nonce
+            RAF.write(toWrite.jsonNonce());
+            // preview nonce
+            RAF.write(toWrite.previewNonce());
 
-            // write JSON and tag:
+            // write JSON
             RAF.write(toWrite.encryptedJson());
-            RAF.write(toWrite.jsonTag());
-
-            // read preview and tag:
+            // read preview
             RAF.write(toWrite.encryptedPreview());
-            RAF.write(toWrite.previewTag());
 
             RAF.getChannel().truncate(RAF.getFilePointer()).force(true);
         } catch (IOException e) {

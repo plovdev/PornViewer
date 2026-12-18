@@ -36,14 +36,14 @@ public class PVVFVideoReader {
         try (PVVFParser pvvfParser = new PVVFParser(file)) {
             EncryptedVideo video = pvvfParser.collectEncryptedVideo();
             VideoMetadata metadata = video.getVideoMetadata();
-            CryptoEngine engine = new CryptoEngine(Cipher.DECRYPT_MODE, PVSecurityManager.getPassword(), metadata.metadataNonce());
+            CryptoEngine engine = new CryptoEngine(Cipher.DECRYPT_MODE, PVSecurityManager.getPassword(), metadata.salt());
 
-            byte[] decryptedJson = engine.processData(metadata.prepareJsonToDecrypt(), VideoMetadata.getJsonFullNonce(metadata.metadataNonce()), VideoMetadata.jsonId());
+            byte[] decryptedJson = engine.processData(metadata.encryptedJson(), metadata.jsonNonce(), VideoMetadata.jsonId());
             String json = new String(decryptedJson, StandardCharsets.UTF_8);
 
             DownloadedVideoInfo info = VideoInfoSerializer.deserializeInfo(json);
 
-            byte[] decryptedPreview = engine.processData(metadata.preparePreviewToDecrypt(), VideoMetadata.getPreviewFullNonce(metadata.metadataNonce()), VideoMetadata.previewId());
+            byte[] decryptedPreview = engine.processData(metadata.encryptedPreview(), metadata.previewNonce(), VideoMetadata.previewId());
             info.setPreviewBytes(decryptedPreview);
 
             return info;

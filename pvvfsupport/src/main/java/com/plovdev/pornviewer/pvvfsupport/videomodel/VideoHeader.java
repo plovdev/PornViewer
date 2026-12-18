@@ -23,15 +23,16 @@ import java.util.Objects;
  * @param plainVideoSize       Размер оригинального видеофайла в байтах до шифрования.
  * @param encVideoSize         Общий размер зашифрованной части видео (сумма всех чанков с тегами).
  * @param baseNonce            Базовый вектор инициализации (8 байт), используемый для формирования nonce чанков.
+ * @param salt                 Соль для шифрования чанков видео, 16 байт.
  * @param mime                 Тип контейнера.
  */
 public record VideoHeader(byte version, byte flag, byte mimeLength, int lastChunkPaddingSize,
                           long plainVideoSize,
-                          long encVideoSize, byte[] baseNonce, String mime) {
+                          long encVideoSize, byte[] baseNonce, byte[] salt, String mime) {
     /**
      * Фиксированный размер заголовка в байтах.
      */
-    public static final int HEADER_SIZE = 31;
+    public static final int HEADER_SIZE = 47;
 
     public static final int ENC_VIDEO_SIZE_OFFSET = 22;
 
@@ -50,6 +51,8 @@ public record VideoHeader(byte version, byte flag, byte mimeLength, int lastChun
      */
     public static final int BASE_NONCE_LENGTH = 8;
 
+    public static final int SALT_LENGTH = 16;
+
     /**
      * Компактный конструктор для валидации параметров заголовка.
      *
@@ -57,11 +60,16 @@ public record VideoHeader(byte version, byte flag, byte mimeLength, int lastChun
      * @throws IllegalArgumentException если размеры массивов nonce или CRC32 некорректны.
      */
     public VideoHeader {
-        Objects.requireNonNull(mime, "MIME type cannot be null");
-        Objects.requireNonNull(baseNonce, "Base nonce cannot be null");
+        Objects.requireNonNull(mime, "MIME type can't be null");
+        Objects.requireNonNull(baseNonce, "Base nonce can't be null");
+        Objects.requireNonNull(salt, "Salt can't be null");
 
         if (baseNonce.length != BASE_NONCE_LENGTH) {
-            throw new IllegalArgumentException("Illegal nonce size: " + baseNonce.length + "/" + BASE_NONCE_LENGTH);
+            throw new IllegalArgumentException("Illegal base nonce size: " + baseNonce.length + "/" + BASE_NONCE_LENGTH);
+        }
+
+        if (salt.length != SALT_LENGTH) {
+            throw new IllegalArgumentException("Illegal salt size: " + salt.length + "/" + SALT_LENGTH);
         }
     }
 
@@ -72,9 +80,11 @@ public record VideoHeader(byte version, byte flag, byte mimeLength, int lastChun
 
         byte[] baseNonce = new byte[8];
         CryptoUtils.fillRandomBytes(baseNonce);
-        long encVideoSize = PVVFUtils.calculateTotalEncVideoSize(plainVideoSize);
+        byte[] salt = new byte[16];
+        CryptoUtils.fillRandomBytes(salt);
 
-        return new VideoHeader(version, flag, (byte) mime.length(), lastChunkPaddingSize, plainVideoSize, encVideoSize, baseNonce, mime);
+        long encVideoSize = PVVFUtils.calculateTotalEncVideoSize(plainVideoSize);
+        return new VideoHeader(version, flag, (byte) mime.length(), lastChunkPaddingSize, plainVideoSize, encVideoSize, baseNonce, salt, mime);
     }
 
     /**
@@ -98,6 +108,7 @@ public record VideoHeader(byte version, byte flag, byte mimeLength, int lastChun
                 "plain size - " + plainVideoSize + "\n" +
                 "enc size - " + encVideoSize + "\n" +
                 "nonce - " + Arrays.toString(baseNonce) + "\n" +
+                "salt - " + Arrays.toString(salt) + "\n" +
                 "[header:end]\n";
     }
 }

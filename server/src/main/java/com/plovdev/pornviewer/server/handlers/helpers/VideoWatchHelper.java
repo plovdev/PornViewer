@@ -15,7 +15,7 @@ public class VideoWatchHelper {
     private static final Logger log = LoggerFactory.getLogger(VideoWatchHelper.class);
 
     public static void transferEncryptedStream(File requestedFile, @NonNull EncryptedVideo video, long startPosition, long length, BufferedOutputStream stream) {
-        try (VideoChunkReader chunkReader = new VideoChunkReader(requestedFile, video.getVideoHeader().baseNonce())) {
+        try (VideoChunkReader chunkReader = new VideoChunkReader(requestedFile, video.getVideoHeader().salt(),video.getVideoHeader().baseNonce())) {
             long startChunk = startPosition / VideoChunk.PLAIN_CHUNK_SIZE;
             long endChunk = (startPosition + length - 1) / VideoChunk.PLAIN_CHUNK_SIZE;
             long offsetInStartChunk = startPosition % VideoChunk.PLAIN_CHUNK_SIZE;

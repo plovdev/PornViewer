@@ -61,19 +61,22 @@ public class PVVFDownloader implements AutoCloseable {
     }
 
     public void writeMetadata(byte[] preview) {
-        byte[] nonce = new byte[VideoMetadata.BASE_NONCE_LENGTH];
-        CryptoUtils.fillRandomBytes(nonce);
-        CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(), nonce);
+        byte[] salt = new byte[CryptoUtils.SALT_LENGTH];
+        CryptoUtils.fillRandomBytes(salt);
+        CryptoEngine engine = new CryptoEngine(Cipher.ENCRYPT_MODE, PVSecurityManager.getPassword(), salt);
+
+        byte[] jsonNonce = new byte[VideoMetadata.NONCE_LENGTH];
+        CryptoUtils.fillRandomBytes(jsonNonce);
+        byte[] previewNonce = new byte[VideoMetadata.NONCE_LENGTH];
+        CryptoUtils.fillRandomBytes(previewNonce);
 
         String json = VideoInfoSerializer.serializeInfo(info);
-        byte[] jsonNonce = VideoMetadata.getJsonFullNonce(nonce);
         byte[] jsonId = VideoMetadata.jsonId();
         byte[] encryptedJson = engine.processData(json.getBytes(StandardCharsets.UTF_8), jsonNonce, jsonId);
-
-        byte[] previewNonce = VideoMetadata.getPreviewFullNonce(nonce);
         byte[] previewId = VideoMetadata.previewId();
         byte[] encryptedPreview = engine.processData(preview, previewNonce, previewId);
-        VideoMetadata metadata = VideoMetadata.ofOnlyRequired(nonce, encryptedJson, encryptedPreview);
+
+        VideoMetadata metadata = VideoMetadata.ofOnlyRequired(jsonNonce, previewNonce, salt, encryptedJson, encryptedPreview);
         writer.writeVideoMetadata(metadata);
     }
 

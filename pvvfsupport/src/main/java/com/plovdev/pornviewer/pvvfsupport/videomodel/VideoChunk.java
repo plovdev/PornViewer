@@ -1,5 +1,8 @@
 package com.plovdev.pornviewer.pvvfsupport.videomodel;
 
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
+
 import java.util.Objects;
 
 /**
@@ -48,7 +51,8 @@ public record VideoChunk(long chunkNumber, byte[] encryptedData, byte[] tag) {
         }
     }
 
-    public static VideoChunk ofEncryptedWithTag(long chunkNumber, byte[] chunkData) {
+    @Contract("_, _ -> new")
+    public static @NonNull VideoChunk ofEncryptedWithTag(long chunkNumber, byte[] chunkData) {
         byte[] content = new byte[PLAIN_CHUNK_SIZE];
         byte[] tag = new byte[TAG_SIZE];
 
@@ -67,7 +71,7 @@ public record VideoChunk(long chunkNumber, byte[] encryptedData, byte[] tag) {
      *
      * @return Массив байтов размером {@value #TOTAL_CHUNK_SIZE}.
      */
-    public byte[] prepareChunk() {
+    public byte @NonNull [] prepareChunk() {
         byte[] input = new byte[TOTAL_CHUNK_SIZE];
         System.arraycopy(encryptedData, 0, input, 0, PLAIN_CHUNK_SIZE);
         System.arraycopy(tag, 0, input, PLAIN_CHUNK_SIZE, TAG_SIZE);

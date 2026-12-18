@@ -25,6 +25,7 @@ import java.nio.file.StandardOpenOption;
 import static com.plovdev.pornviewer.pvvfsupport.videomodel.VideoChunk.PLAIN_CHUNK_SIZE;
 import static com.plovdev.pornviewer.pvvfsupport.videomodel.VideoChunk.TOTAL_CHUNK_SIZE;
 import static com.plovdev.pornviewer.pvvfsupport.videomodel.VideoHeader.*;
+import static com.plovdev.pornviewer.pvvfsupport.videomodel.VideoMetadata.NONCE_LENGTH;
 import static com.plovdev.pornviewer.pvvfsupport.videomodel.VideoMetadata.TAG_SIZE;
 
 /**
@@ -73,14 +74,13 @@ public class PVVFParser implements AutoCloseable {
      * @throws PVVFException если структура заголовка нарушена или файл поврежден.
      */
     public synchronized VideoHeader parseVideoHeader() {
-        final byte[] FOUR_BYTE_ARRAY = new byte[4];
-
         try {
             // always setup RAF to file start
             RAF.seek(0);
 
             // step 1 - check magic number:
-            String readedMagic = readString(FOUR_BYTE_ARRAY);
+            byte[] magicArray = new byte[4];
+            String readedMagic = readString(magicArray);
             if (!readedMagic.equals(MAGIC_NUMBER)) {
                 throw new IOException("Illegal magic number in file: " + readedMagic);
             }
@@ -98,21 +98,20 @@ public class PVVFParser implements AutoCloseable {
             long plainVideoSize = RAF.readLong();
             long encryptedVideoSize = RAF.readLong();
 
-            // step 6 - read nonce and crc:
+            // step 6 - read nonce:
             byte[] baseNonce = new byte[BASE_NONCE_LENGTH];
             readToByteArray(baseNonce);
 
-            // step 7 - check if file pointer is equal header size:
-            if (RAF.getFilePointer() != HEADER_SIZE) {
-                throw new IOException("Error deserialize file header: invalid pointer: " + RAF.getFilePointer());
-            }
+            // step 7 - read salt:
+            byte[] salt = new byte[SALT_LENGTH];
+            readToByteArray(salt);
 
             // step 8 - read mime type
             byte[] mimeTypeBytes = new byte[mimeLength];
             String mimeType = readString(mimeTypeBytes);
 
             // collecting results and return VideoHeader class
-            return new VideoHeader(fileVersion, flag, mimeLength, lastChunkPaddingSize, plainVideoSize, encryptedVideoSize, baseNonce, mimeType);
+            return new VideoHeader(fileVersion, flag, mimeLength, lastChunkPaddingSize, plainVideoSize, encryptedVideoSize, baseNonce, salt, mimeType);
         } catch (IOException e) {
             throw new PVVFException("Error to read pvvf header", e);
         }
@@ -144,24 +143,28 @@ public class PVVFParser implements AutoCloseable {
             int encryptedJsonSize = RAF.readInt();
             int encryptedPreviewSize = RAF.readInt();
 
-            // base nonce
-            byte[] baseNonce = new byte[BASE_NONCE_LENGTH];
-            readToByteArray(baseNonce);
+            // JSON nonce
+            byte[] jsonNonce = new byte[NONCE_LENGTH];
+            readToByteArray(jsonNonce);
+
+            // preview nonce
+            byte[] previewNonce = new byte[NONCE_LENGTH];
+            readToByteArray(previewNonce);
+
+            // salt
+            byte[] salt = new byte[SALT_LENGTH];
+            readToByteArray(salt);
 
             // read JSON and tag:
-            byte[] ecryptedJson = new byte[encryptedJsonSize]; // use encryptedJsonSize to create buffer
+            byte[] ecryptedJson = new byte[encryptedJsonSize];
             readToByteArray(ecryptedJson);
-            byte[] jsonTag = new byte[TAG_SIZE];
-            readToByteArray(jsonTag);
 
             // read preview and tag:
-            byte[] ecryptedPreview = new byte[encryptedPreviewSize]; // use encryptedPreviewSize to create preview buffer
+            byte[] ecryptedPreview = new byte[encryptedPreviewSize];
             readToByteArray(ecryptedPreview);
-            byte[] previewTag = new byte[TAG_SIZE];
-            readToByteArray(previewTag);
 
             // collecting results and create VideoMetadata class
-            return new VideoMetadata(totalMetadataSize, encryptedJsonSize, encryptedPreviewSize, baseNonce, ecryptedJson, jsonTag, ecryptedPreview, previewTag);
+            return new VideoMetadata(totalMetadataSize, encryptedJsonSize, encryptedPreviewSize, jsonNonce, previewNonce, salt, ecryptedJson, ecryptedPreview);
         } catch (Exception e) {
             throw new PVVFException("Error to read pvvf metadata", e);
         }

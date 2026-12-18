@@ -7,7 +7,7 @@
     12345678            // 8b plain video size
     12345678            // 8b enc video size
     12345678            // 8b base nonce
-    1234567890123456    // 16b salt -- NOT IMPL YET(NEW)
+    1234567890123456    // 16b salt
     video/mp4           // nb mime type
 
 [encrypted body:n % 128kb + 16b == 0]
@@ -22,7 +22,9 @@
 1234                    // 4b total metadata size
 1234                    // 4b encrypted JSON size
 1234                    // 4b encrypted preview size
-123456789012            // 8b base metadata nonce
+123456789012            // 12b JSON nonce
+123456789012            // 12b preview nonce
+1234567890123456        // 16b salt
 ENC_STRING              // nb encrypted JSON
 123456...16             // 16b ChaCha20 JSON tag
 ...                     // nb encrypted preview
