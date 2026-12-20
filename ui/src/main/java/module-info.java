@@ -16,6 +16,7 @@ module ui {
     requires systemapi;
     requires java.desktop;
     requires org.jetbrains.annotations;
+    requires security;
 
     exports com.plovdev.pornviewer.ui.exceptions;
     exports com.plovdev.pornviewer.ui.events;

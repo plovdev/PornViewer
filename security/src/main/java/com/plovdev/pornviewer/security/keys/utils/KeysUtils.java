@@ -1,6 +1,5 @@
 package com.plovdev.pornviewer.security.keys.utils;
 
-import com.plovdev.pornviewer.core.exceptions.PornViewerException;
 import com.plovdev.pornviewer.core.utils.Globals;
 import com.plovdev.pornviewer.security.CryptoUtils;
 import com.plovdev.pornviewer.security.dto.DEK;
@@ -8,6 +7,8 @@ import com.plovdev.pornviewer.security.dto.PVSecretKeySpec;
 import com.plovdev.pornviewer.security.exceptions.PornViewerSecurityException;
 import org.jspecify.annotations.NonNull;
 import org.plovdev.keyer.Keychain;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
@@ -26,6 +27,7 @@ public final class KeysUtils {
     public static final String INTERNAL_DEK = "dek." + INTERNAL_DEK_ID;
     public static final String DEK_COMMON_SALT = "dek.common-salt";
     public static final String MODULE_KEY_PREFIX = "dek.";
+    private static final Logger log = LoggerFactory.getLogger(KeysUtils.class);
 
     public static byte @NonNull [] getCommonDEKSalt() {
         byte[] existSalt = KEYCHAIN.getRawPassword(DEK_COMMON_SALT);
@@ -60,13 +62,12 @@ public final class KeysUtils {
                     throw new PornViewerSecurityException(new NullPointerException("Received app is null"));
                 }
                 try {
-                    decryptData(CryptoUtils.secretKeyFromPin(pin, getCommonDEKSalt()), dek.nonce(), INTERNAL_DEK_ID, internalDek);
+                    decryptData(CryptoUtils.secretKeyFromPin(pin, getCommonDEKSalt()), dek.nonce(), INTERNAL_DEK_ID, dek.data());
                     return true;
-                } catch (PornViewerException e) {
-                    throw e;
                 } catch (InvalidKeySpecException | NoSuchAlgorithmException e) {
                     throw new PornViewerSecurityException("Unable to create Secret Key to decrypt intenal DEK");
                 } catch (Exception e) {
+                    log.error("Pin verification error: ", e);
                     return false;
                 }
             }
@@ -98,6 +99,7 @@ public final class KeysUtils {
                 return;
             }
 
+            log.info("Updating DEK {}", name);
             byte[] dekData = dek.data();
             try {
                 if (dek.encrypted() && newPin == null) {
@@ -116,6 +118,8 @@ public final class KeysUtils {
                 } else {
                     saveEncrypted(newPin, name, alias, dekData);
                 }
+            } catch (Exception e) {
+                log.error("Error to update pin for DEK {}", name);
             } finally {
                 Arrays.fill(dekData, (byte) 0);
             }
@@ -128,7 +132,12 @@ public final class KeysUtils {
         byte[] nonce = new byte[12];
         CryptoUtils.fillRandomBytes(nonce);
 
-        byte[] encDek = encryptData(spec, nonce, name, rawDek);
-        KEYCHAIN.setPassword(alias, DEK.serialize(new DEK(true, nonce, encDek)));
+        try {
+            byte[] encDek = encryptData(spec, nonce, name, rawDek);
+            KEYCHAIN.setPassword(alias, DEK.serialize(new DEK(true, nonce, encDek)));
+        } catch (Exception e) {
+            log.error("Unable to save encrypted DEK {}: ", name, e);
+            throw new PornViewerSecurityException(e);
+        }
     }
 }

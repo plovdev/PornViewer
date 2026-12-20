@@ -76,20 +76,16 @@ public class CryptoEngine implements AutoCloseable {
         }
     }
 
-    public static byte[] decryptData(PVSecretKeySpec spec, byte[] nonce, String id, byte[] data) {
+    public static byte[] decryptData(PVSecretKeySpec spec, byte[] nonce, String id, byte[] data) throws Exception {
         return processData(Cipher.DECRYPT_MODE, spec, nonce, id, data);
     }
 
-    public static byte[] encryptData(PVSecretKeySpec spec, byte[] nonce, String id, byte[] data) {
+    public static byte[] encryptData(PVSecretKeySpec spec, byte[] nonce, String id, byte[] data) throws Exception {
         return processData(Cipher.ENCRYPT_MODE, spec, nonce, id, data);
     }
 
-    private static byte[] processData(int mode, PVSecretKeySpec spec, byte[] nonce, String id, byte[] data) {
-        try {
-            return prepareCipher(mode, spec, nonce, id.getBytes(StandardCharsets.US_ASCII)).doFinal(data);
-        } catch (Exception e) {
-            throw new PornViewerSecurityException(e);
-        }
+    private static byte[] processData(int mode, PVSecretKeySpec spec, byte[] nonce, @NonNull String id, byte[] data) throws Exception {
+        return prepareCipher(mode, spec, nonce, id.getBytes(StandardCharsets.US_ASCII)).doFinal(data);
     }
 
     private static @NonNull Cipher prepareCipher(int mode, PVSecretKeySpec spec, byte[] nonce, byte[] id) throws NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException {

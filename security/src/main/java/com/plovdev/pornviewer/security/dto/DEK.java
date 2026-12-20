@@ -2,9 +2,12 @@ package com.plovdev.pornviewer.security.dto;
 
 import com.plovdev.pornviewer.security.CryptoEngine;
 import com.plovdev.pornviewer.security.CryptoUtils;
+import com.plovdev.pornviewer.security.exceptions.PornViewerSecurityException;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -13,6 +16,7 @@ public record DEK(boolean encrypted, byte @Nullable [] nonce,
                   byte @NonNull [] data) implements AutoCloseable {
     private static final int FLAG_ENCRYPTED = 0;
     private static final int FLAG_UNENCRYPTED = 1;
+    private static final Logger log = LoggerFactory.getLogger(DEK.class);
 
     public static @NonNull DEK generate(boolean encrypted, String moduleId, PVSecretKeySpec keySpec) {
         byte[] nonce = null;
@@ -30,6 +34,8 @@ public record DEK(boolean encrypted, byte @Nullable [] nonce,
             try {
                 CryptoUtils.fillRandomBytes(raw);
                 data = CryptoEngine.encryptData(keySpec, nonce, moduleId, raw);
+            } catch (Exception e) {
+                throw new PornViewerSecurityException("Error encrypt generated DEK data", e);
             } finally {
                 Arrays.fill(raw, (byte) 0);
             }

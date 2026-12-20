@@ -112,12 +112,10 @@ public class KeysManagerImpl implements KeysManager {
             } else {
                 return dek.data();
             }
+        } catch (Exception e) {
+            log.error("Unable to process key for module {}", moduleId);
+            throw new PornViewerSecurityException(e);
         }
-    }
-
-    @Override
-    public boolean verifyPin(byte[] pin) {
-        return KeysUtils.verifyAppPin(pin);
     }
 
     @Override

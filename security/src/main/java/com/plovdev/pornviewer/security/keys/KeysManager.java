@@ -20,7 +20,5 @@ public interface KeysManager {
      */
     byte[] getKeyForModule(String moduleId);
 
-    boolean verifyPin(byte[] pin);
-
     void updateAppPin(byte[] newPin);
 }
