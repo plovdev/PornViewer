@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 public class PornViewer {
     private static final Logger log = LoggerFactory.getLogger(PornViewer.class);
@@ -25,25 +26,30 @@ public class PornViewer {
             PornViewerProtectionManager.setupProtection();
         }
 
-        boolean checked = AppPinVerificator.verifyAppPin(IO.readln("Enter app pin: ").getBytes(StandardCharsets.UTF_16LE));
-        if (!checked) {
-            throw new RuntimeException("Application pin is incorrect");
-        }
-
         handler.onNextInitStep(InitType.START, 0);
         log.info("Starting application");
 
+        byte[] appPin = null;
+        if (AppPinVerificator.isAppPinInstalled()) {
+            appPin = IO.readln("Enter app pin: ").getBytes(StandardCharsets.UTF_16LE);
+            boolean checked = AppPinVerificator.verifyAppPin(Arrays.copyOf(appPin, appPin.length));
+            if (!checked) {
+                Arrays.fill(appPin, (byte) 0);
+                throw new RuntimeException("Application pin is incorrect");
+            }
+        }
+
         ExceptionManager.init();
-        setupAppInitializer(args, handler);
+        setupAppInitializer(args, handler, appPin); // will be erease in bottom layers
         Application.launch(PornViewerApplication.class, args);
     }
 
-    private static void setupAppInitializer(String @NonNull [] args, SplashScreenHandler handler) {
+    private static void setupAppInitializer(String @NonNull [] args, SplashScreenHandler handler, byte[] appPin) {
         GlobalEventManager.registerListener(handler);
 
         new InitializationManager(args)
                 .addAppInitializer(new FilesInitializer())
-                .addAppInitializer(new SecurityInitializer("123".getBytes(StandardCharsets.UTF_16LE)))
+                .addAppInitializer(new SecurityInitializer(appPin))
                 .addAppInitializer(new SettingsInitializer())
                 .addAppInitializer(new DatabaseInitializer())
                 .addAppInitializer(new ServerInitializer())

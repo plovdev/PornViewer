@@ -10,6 +10,10 @@ public final class AppPinVerificator {
         throw new UnsupportedOperationException();
     }
 
+    public static boolean isAppPinInstalled() {
+        return KeysUtils.isAppPinInstalled();
+    }
+
     public static boolean verifyAppPin(byte[] appPin) {
         return KeysUtils.verifyAppPin(appPin);
     }

@@ -16,7 +16,6 @@ public final class Globals {
     public static final Charset DEFAULT_CHARSET = StandardCharsets.UTF_8;
     public static final ExecutorService VIRTUAL_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
     private static final List<Runnable> SHUTDOWN_HOOKS = new CopyOnWriteArrayList<>();
-
     public static final UUID APP_ACCESS_TOKEN = UUID.randomUUID();
 
     private Globals() {

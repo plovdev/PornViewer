@@ -45,16 +45,14 @@ public final class KeysUtils {
         }
     }
 
-    public static synchronized boolean verifyAppPin(byte[] pin) {
-        byte[] internalDek = KEYCHAIN.getRawPassword(INTERNAL_DEK);
-        if (internalDek == null || internalDek.length < 33) {
-            if (pin != null) {
-                Arrays.fill(pin, (byte) 0);
-            }
-            throw new NullPointerException("Internal DEK is empty"); // In first start, application start without pin, and init internal dek
+    public static boolean isAppPinInstalled() {
+        try (DEK dek = DEK.deserialize(internalDek(null))) {
+            return dek.encrypted();
         }
+    }
 
-        try (DEK dek = DEK.deserialize(internalDek)) {
+    public static synchronized boolean verifyAppPin(byte[] pin) {
+        try (DEK dek = DEK.deserialize(internalDek(pin))) {
             if (!dek.encrypted()) {
                 return true;
             } else {
@@ -72,6 +70,18 @@ public final class KeysUtils {
                 }
             }
         }
+    }
+
+    private static byte @NonNull [] internalDek(byte[] pin) {
+        byte[] internalDek = KEYCHAIN.getRawPassword(INTERNAL_DEK);
+        if (internalDek == null || internalDek.length < 33) {
+            if (pin != null) {
+                Arrays.fill(pin, (byte) 0);
+            }
+            throw new NullPointerException("Internal DEK is empty"); // In first start, application start without pin, and init internal dek
+        }
+
+        return internalDek;
     }
 
     public static void updateAppPin(Set<String> colelctedKeys, PVSecretKeySpec oldPinSpec, PVSecretKeySpec newPinSpec) {
