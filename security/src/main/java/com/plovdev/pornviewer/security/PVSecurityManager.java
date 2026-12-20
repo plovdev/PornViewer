@@ -25,13 +25,27 @@ public class PVSecurityManager {
         }
     }
 
-    public static byte[] getPassword() {
-        if (!isInited.get()) {
-            throw new IllegalStateException("Security manager not initialized");
+    public static void updateAppPin(byte[] newPin) {
+        checkInited();
+        if (newPin != null && newPin.length == 0) {
+            newPin = null; // prepare pin, if it is not null, but empty lenght
         }
+
+        log.info("Updating app pin. New pin is empty? - {}", newPin == null);
+        KEYS_MANAGER.updateAppPin(newPin);
+    }
+
+    public static byte[] getPassword() {
+        checkInited();
         Class<?> caller = StackWalkerHelper.getCallerClass(PVSecurityManager.class.getPackageName());
         String moduleName = StackWalkerHelper.getNameOfCallerModule(caller);
 
         return KEYS_MANAGER.getKeyForModule(moduleName.toLowerCase());
+    }
+
+    private static void checkInited() {
+        if (!isInited.get()) {
+            throw new IllegalStateException("Security manager not initialized");
+        }
     }
 }

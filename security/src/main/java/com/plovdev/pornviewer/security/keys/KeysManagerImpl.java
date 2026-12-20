@@ -36,7 +36,7 @@ public class KeysManagerImpl implements KeysManager {
     private final AtomicReference<PVSecretKeySpec> BASE_KEY_REF = new AtomicReference<>(null);
 
     @Override
-    public synchronized void initKeysManager(byte[] pin) {
+    public void initKeysManager(byte[] pin) {
         if (!isInited.get()) {
             try {
                 log.info("Collecting registered security modules...");
@@ -61,7 +61,7 @@ public class KeysManagerImpl implements KeysManager {
      * Инициализирует ключи для каждого модуля, если они не созданы.
      */
     @Override
-    public synchronized void initKeysIfNotExist() {
+    public void initKeysIfNotExist() {
         checkInit();
         log.debug("Start initialize keys");
         for (String moduleId : registeredModules) {
@@ -69,8 +69,9 @@ public class KeysManagerImpl implements KeysManager {
             String moduleIdKey = MODULE_KEY_PREFIX + moduleId;
             byte[] exist = KEYCHAIN.getRawPassword(moduleIdKey);
             if (exist == null) {
-                boolean encrypted = BASE_KEY_REF.get() != null;
-                KEYCHAIN.setPassword(moduleIdKey, DEK.serialize(DEK.generate(encrypted, moduleId, BASE_KEY_REF.get())));
+                PVSecretKeySpec pinSpec = BASE_KEY_REF.get();
+                boolean encrypted = pinSpec != null;
+                KEYCHAIN.setPassword(moduleIdKey, DEK.serialize(DEK.generate(encrypted, moduleId, pinSpec)));
             } else {
                 Arrays.fill(exist, (byte) 0);
             }
@@ -103,10 +104,11 @@ public class KeysManagerImpl implements KeysManager {
 
         try (DEK dek = DEK.deserialize(password)) {
             if (dek.encrypted()) {
-                if (BASE_KEY_REF.get() == null) {
+                PVSecretKeySpec pinSpec = BASE_KEY_REF.get();
+                if (pinSpec == null) {
                     throw new PornViewerSecurityException("AppPin is empty, but DEK is encrypted!");
                 }
-                return CryptoEngine.decryptData(BASE_KEY_REF.get(), dek.nonce(), moduleId, dek.data());
+                return CryptoEngine.decryptData(pinSpec, dek.nonce(), moduleId, dek.data());
             } else {
                 return dek.data();
             }
@@ -119,12 +121,15 @@ public class KeysManagerImpl implements KeysManager {
     }
 
     @Override
-    public void updateAppPin(byte[] newPin) {
+    public synchronized void updateAppPin(byte[] newPin) {
         checkInit();
         try {
+            PVSecretKeySpec oldPinSpec = BASE_KEY_REF.get();
             PVSecretKeySpec pinSpec = newPin == null ? null : CryptoUtils.secretKeyFromPin(newPin, getCommonDEKSalt());
-            KeysUtils.updateAppPin(registeredModules, BASE_KEY_REF.get(), pinSpec);
-            BASE_KEY_REF.get().destroy();
+            KeysUtils.updateAppPin(registeredModules, oldPinSpec, pinSpec);
+            if (oldPinSpec != null) {
+                oldPinSpec.destroy();
+            }
             BASE_KEY_REF.set(pinSpec);
         } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
             throw new IllegalArgumentException("Invalid pin spec: ", e);

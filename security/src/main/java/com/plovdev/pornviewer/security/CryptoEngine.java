@@ -93,6 +93,10 @@ public class CryptoEngine implements AutoCloseable {
     }
 
     private static @NonNull Cipher prepareCipher(int mode, PVSecretKeySpec spec, byte[] nonce, byte[] id) throws NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException, InvalidAlgorithmParameterException {
+        if (spec == null) {
+            throw new IllegalArgumentException("PVSecretKeySpec is null, unable to process data");
+        }
+
         IvParameterSpec parameterSpec = CryptoUtils.createParameterSpecFromNonce(nonce);
         Cipher cipher = Cipher.getInstance(CryptoUtils.CIPHER_ALGORITHM);
         cipher.init(mode, spec, parameterSpec);

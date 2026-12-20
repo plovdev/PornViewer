@@ -62,9 +62,8 @@ public class PVSecretKeySpec implements KeySpec, SecretKey, Destroyable {
 
     @Override
     public void destroy() {
-        if (!isDestroyed()) {
+        if (DESTROYED.compareAndSet(false, true)) {
             Arrays.fill(key, (byte) 0);
-            DESTROYED.set(true);
         }
     }
 }
