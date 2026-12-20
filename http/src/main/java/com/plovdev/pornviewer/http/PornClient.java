@@ -107,6 +107,8 @@ public interface PornClient extends AutoCloseable {
      */
     void setProxy(Proxy proxy);
 
+    Proxy getProxy();
+
     /**
      * Меняет зеркало для запросов к сайту.
      *

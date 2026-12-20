@@ -5,6 +5,7 @@ import com.plovdev.pornviewer.ui.controllers.PluginViewController;
 import com.plovdev.pornviewer.ui.tools.ComponentLoader;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
@@ -19,6 +20,7 @@ public class PluginView extends StackPane {
     public static void showDialog(PluginInfo info) {
         Stage.getWindows().stream().filter(Window::isShowing).findFirst().ifPresent(window -> {
             Stage stage = new Stage();
+            stage.initModality(Modality.WINDOW_MODAL);
             stage.setTitle("PluginView — " + info.title());
             stage.initOwner(window);
 

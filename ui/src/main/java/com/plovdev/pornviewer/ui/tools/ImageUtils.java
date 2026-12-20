@@ -23,7 +23,7 @@ public final class ImageUtils {
 
     public static void drawImageIntoCanvas(URI imageURI, Canvas canvas) {
         Thread.startVirtualThread(() -> {
-            log.trace("Renderring image {} into the canvas.", imageURI.getPath());
+            log.trace("Renderring image {} into the canvas.", imageURI);
             PornClient client = PornClientHolder.getPornClient();
             byte[] imageBytes = client.requestBytes(imageURI);
             int w = (int) canvas.getWidth();

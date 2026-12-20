@@ -234,6 +234,11 @@ public final class PornClientImpl implements PornClient {
     }
 
     @Override
+    public Proxy getProxy() {
+        return requestProvider.getProxy();
+    }
+
+    @Override
     public void setMirror(int index) {
         if (checker.supportMirrors()) {
             List<String> mirrors = resourceConfig.mirrors().orElseThrow();

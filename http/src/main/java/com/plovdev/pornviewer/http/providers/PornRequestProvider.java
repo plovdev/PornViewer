@@ -20,6 +20,8 @@ public interface PornRequestProvider extends AutoCloseable {
 
     void setProxy(Proxy proxy);
 
+    Proxy getProxy();
+
     @Override
     void close();
 }

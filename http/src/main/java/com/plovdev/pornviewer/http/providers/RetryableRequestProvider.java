@@ -98,6 +98,11 @@ public class RetryableRequestProvider implements PornRequestProvider {
     }
 
     @Override
+    public Proxy getProxy() {
+        return requestProvider.getProxy();
+    }
+
+    @Override
     public void close() {
         requestProvider.close();
     }

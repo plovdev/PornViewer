@@ -30,6 +30,7 @@ public class HttpClientRequestProvider implements PornRequestProvider {
             .cookieHandler(new CookieManager());
 
     private final AtomicReference<HttpClient> client = new AtomicReference<>();
+    private final AtomicReference<Proxy> currentProxy = new AtomicReference<>();
     private final HttpConfig config;
 
     public HttpClientRequestProvider(@NonNull HttpConfig config) {
@@ -126,7 +127,13 @@ public class HttpClientRequestProvider implements PornRequestProvider {
                 log.error("Error to connect to proxy. URI: {}, SocksAddress: {}. ERROR: ", uri, sa, ioe);
             }
         });
+        currentProxy.set(proxy);
         client.set(HTTP_BUILDER.build());
+    }
+
+    @Override
+    public Proxy getProxy() {
+        return currentProxy.get();
     }
 
     @Override

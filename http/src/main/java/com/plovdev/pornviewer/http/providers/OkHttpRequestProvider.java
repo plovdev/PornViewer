@@ -166,6 +166,11 @@ public class OkHttpRequestProvider implements PornRequestProvider {
     }
 
     @Override
+    public Proxy getProxy() {
+        return client.proxy();
+    }
+
+    @Override
     public void close() {
         try (ExecutorService service = client.dispatcher().executorService()) {
             service.shutdownNow();

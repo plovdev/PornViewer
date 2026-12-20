@@ -10,7 +10,7 @@ public class TabCardsVisitorImpl<T extends Node> implements TabCardsVisitor<T> {
     private final ObservableList<Node> children;
 
     public TabCardsVisitorImpl(@NonNull CardsFlowPane flowPane) {
-        this.children = flowPane.getChildren();
+        this.children = flowPane.getCards();
     }
 
     @Override

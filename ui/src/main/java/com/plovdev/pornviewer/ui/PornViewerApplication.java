@@ -44,10 +44,8 @@ public class PornViewerApplication extends Application {
                 input.setTitle("Input PIN");
                 input.setContentText("Enter new app pin");
                 input.showAndWait().ifPresent(text -> {
-                    if (!text.isBlank()) {
-                        System.out.println(text);
-                        PVSecurityManager.updateAppPin(text.getBytes(StandardCharsets.UTF_16LE));
-                    }
+                    System.out.println(text);
+                    PVSecurityManager.updateAppPin(text.getBytes(StandardCharsets.UTF_16LE));
                 });
             }
         });
