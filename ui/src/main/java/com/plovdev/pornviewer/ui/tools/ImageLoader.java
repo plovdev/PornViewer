@@ -16,15 +16,15 @@ import java.net.URI;
 import java.nio.ByteBuffer;
 import java.util.concurrent.Semaphore;
 
-public final class ImageUtils {
-    private static final Logger log = LoggerFactory.getLogger(ImageUtils.class);
+public final class ImageLoader {
+    private static final Logger log = LoggerFactory.getLogger(ImageLoader.class);
     private static final Semaphore REQUEST_LIMITER = new Semaphore(Integer.getInteger("pornviewer.limits.image-requests", 3));
 
-    private ImageUtils() {
+    private ImageLoader() {
         throw new UnsupportedOperationException();
     }
 
-    public static void drawImageIntoCanvas(URI imageURI, Canvas canvas) {
+    public static void loadImageIntoCanvas(URI imageURI, Canvas canvas) {
         Thread.startVirtualThread(() -> {
             log.trace("Renderring image {} into the canvas.", imageURI);
             PornClient client = PornClientHolder.getPornClient();

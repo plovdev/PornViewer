@@ -4,7 +4,7 @@ import com.plovdev.pornviewer.core.models.porn.ShortVideoInfo;
 import com.plovdev.pornviewer.core.models.video.VideoRating;
 import com.plovdev.pornviewer.ui.tools.ComponentController;
 import com.plovdev.pornviewer.ui.tools.DurationConverter;
-import com.plovdev.pornviewer.ui.tools.ImageUtils;
+import com.plovdev.pornviewer.ui.tools.ImageLoader;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Hyperlink;
@@ -47,7 +47,7 @@ public class VideoCardController implements ComponentController {
         ratingLabel.setText(rating.toString());
         viewsLabel.setText(videoInfo.views() + "\uD83D\uDC41︎");
         durationLabel.setText(DurationConverter.toUIString(videoInfo.duration()));
-        ImageUtils.drawImageIntoCanvas(videoInfo.picture(), previewImage);
+        ImageLoader.loadImageIntoCanvas(videoInfo.picture(), previewImage);
     }
 
     @FXML

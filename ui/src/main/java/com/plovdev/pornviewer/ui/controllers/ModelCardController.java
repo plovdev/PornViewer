@@ -3,7 +3,7 @@ package com.plovdev.pornviewer.ui.controllers;
 import com.plovdev.pornviewer.core.models.porn.Country;
 import com.plovdev.pornviewer.core.models.porn.ModelInfo;
 import com.plovdev.pornviewer.ui.tools.ComponentController;
-import com.plovdev.pornviewer.ui.tools.ImageUtils;
+import com.plovdev.pornviewer.ui.tools.ImageLoader;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Hyperlink;
@@ -36,7 +36,7 @@ public class ModelCardController implements ComponentController {
         nameLink.setText(modelInfo.name());
         videosLabel.setText("#" + modelInfo.videoCount());
         countryLabel.setText(Country.stringify(modelInfo.country()));
-        ImageUtils.drawImageIntoCanvas(modelInfo.avatar(), avatarImage);
+        ImageLoader.loadImageIntoCanvas(modelInfo.avatar(), avatarImage);
     }
 
     @FXML
