@@ -15,6 +15,7 @@ import java.security.spec.InvalidKeySpecException;
 import java.util.Arrays;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static com.plovdev.pornviewer.security.CryptoEngine.decryptData;
 import static com.plovdev.pornviewer.security.CryptoEngine.encryptData;
@@ -48,6 +49,8 @@ public final class KeysUtils {
     public static boolean isAppPinInstalled() {
         try (DEK dek = DEK.deserialize(internalDek(null))) {
             return dek.encrypted();
+        } catch (NullPointerException e) {
+            return false;
         }
     }
 
@@ -59,9 +62,19 @@ public final class KeysUtils {
                 if (pin == null || pin.length == 0) {
                     throw new PornViewerSecurityException(new NullPointerException("Received app is null"));
                 }
+
                 try {
-                    decryptData(CryptoUtils.secretKeyFromPin(pin, getCommonDEKSalt()), dek.nonce(), INTERNAL_DEK_ID, dek.data());
-                    return true;
+                    PVSecretKeySpec spec = CryptoUtils.secretKeyFromPin(pin, getCommonDEKSalt());
+                    try {
+                        decryptData(spec, dek.nonce(), INTERNAL_DEK_ID, dek.data());
+                        return true;
+                    } finally {
+                        spec.destroy();
+                    }
+                } catch (NullPointerException npe) {
+                    KEYCHAIN.deleteService();
+                    log.warn("Internal DEK not found, maybe app has been damaged. Dropping service. The application will create new keys");
+                    throw npe;
                 } catch (InvalidKeySpecException | NoSuchAlgorithmException e) {
                     throw new PornViewerSecurityException("Unable to create Secret Key to decrypt intenal DEK");
                 } catch (Exception e) {
@@ -91,18 +104,29 @@ public final class KeysUtils {
 
         CountDownLatch updaterLatch = new CountDownLatch(colelctedKeys.size());
         for (String keyId : colelctedKeys) {
-            Globals.executeVirtual(() -> updateDEK(updaterLatch, keyId, oldPinSpec, newPinSpec));
+            Globals.executeVirtual(() -> {
+                try {
+                    updateDEK(keyId, oldPinSpec, newPinSpec);
+                } finally {
+                    updaterLatch.countDown();
+                }
+            });
         }
 
         try {
-            updaterLatch.await();
+            boolean isUpdated = updaterLatch.await(10, TimeUnit.SECONDS);
+            if (!isUpdated) {
+                throw new InterruptedException("DEKs not updated. Timeout.");
+            } else {
+                log.info("All DEKs were updated");
+            }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new RuntimeException(e);
         }
     }
 
-    private static void updateDEK(CountDownLatch latch, String name, PVSecretKeySpec oldPin, PVSecretKeySpec newPin) {
+    private static void updateDEK(String name, PVSecretKeySpec oldPin, PVSecretKeySpec newPin) {
         String alias = MODULE_KEY_PREFIX + name;
         try (DEK dek = DEK.deserialize(KEYCHAIN.getRawPassword(alias))) {
             if (!dek.encrypted() && newPin == null) {
@@ -133,8 +157,6 @@ public final class KeysUtils {
             } finally {
                 Arrays.fill(dekData, (byte) 0);
             }
-        } finally {
-            latch.countDown();
         }
     }
 

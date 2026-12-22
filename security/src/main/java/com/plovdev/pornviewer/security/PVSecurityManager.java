@@ -31,7 +31,7 @@ public class PVSecurityManager {
             newPin = null; // prepare pin, if it is not null, but empty lenght
         }
 
-        log.info("Updating app pin. New pin is empty? - {}", newPin == null);
+        log.info("Updating app pin. Is new pin empty: {}", newPin == null);
         KEYS_MANAGER.updateAppPin(newPin);
     }
 

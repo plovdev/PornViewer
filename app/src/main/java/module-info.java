@@ -17,6 +17,7 @@ module app {
     requires pvva.core;
     requires pvvasupport;
     requires systemapi;
+    requires plovdev.keyer;
 
     opens com.plovdev.pornviewer to eda;
 }
