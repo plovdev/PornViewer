@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(pvif LANGUAGES C CXX)
+project(pornviewer LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -64,16 +64,34 @@ if(APPLE)
     endif()
 endif()
 
-add_library(pvif SHARED pvif.cpp pvif.h)
+add_library(pornviewer SHARED network.h pvif.h pvif.cpp)
 
-target_compile_definitions(pvif PRIVATE PVIMAGE_BUILD)
-target_include_directories(pvif PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_definitions(pornviewer PRIVATE PVIMAGE_BUILD NET_MONITOR_EXPORTS)
+target_include_directories(pornviewer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-target_link_libraries(pvif PRIVATE
+target_link_libraries(pornviewer PRIVATE
     SDL3_image::SDL3_image-static
     SDL3::SDL3-static
 )
 
-if(MINGW)
-    target_link_options(pvif PRIVATE -static-libgcc -static-libstdc++)
+if(APPLE)
+    target_sources(pornviewer PRIVATE network-mac.cpp)
+    target_compile_options(pornviewer PRIVATE -fblocks)
+    target_link_libraries(pornviewer PRIVATE "-framework Network")
 endif()
+
+if(WIN32)
+    target_sources(pornviewer PRIVATE network-win.cpp)
+    target_link_libraries(pornviewer PRIVATE iphlpapi ws2_32)
+endif()
+
+if(MINGW)
+    target_link_options(pornviewer PRIVATE -static-libgcc -static-libstdc++)
+endif()
+
+set(NATIVE_LIBS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../resources/native-libs")
+
+add_custom_command(TARGET pornviewer POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${NATIVE_LIBS_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:pornviewer>" "${NATIVE_LIBS_DIR}"
+)

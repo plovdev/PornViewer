@@ -11,4 +11,5 @@ module systemapi {
     exports com.plovdev.pornviewer.system.network;
     exports com.plovdev.pornviewer.system.protect;
     exports com.plovdev.pornviewer.system.pvif;
+    exports com.plovdev.pornviewer.system;
 }

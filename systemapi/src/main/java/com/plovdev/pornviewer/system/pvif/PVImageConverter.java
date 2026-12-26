@@ -1,7 +1,6 @@
 package com.plovdev.pornviewer.system.pvif;
 
 import com.plovdev.pornviewer.system.exceptions.NativeSystemException;
-import com.plovdev.pornviewer.system.utils.NativeLibraryUnpacker;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 
@@ -10,14 +9,13 @@ import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
 import java.lang.invoke.MethodHandle;
-import java.nio.file.Path;
 
-import static com.plovdev.pornviewer.system.utils.NativeUtils.*;
+import static com.plovdev.pornviewer.system.utils.NativeUtils.findFunction;
+import static com.plovdev.pornviewer.system.utils.NativeUtils.strlen;
 import static java.lang.foreign.ValueLayout.*;
 
 public final class PVImageConverter {
-    private static final Path PVIF_LIB = NativeLibraryUnpacker.unpackLib("pvif");
-    private static final SymbolLookup PVIF_LOOKUP = SymbolLookup.libraryLookup(PVIF_LIB, ARENA);
+    private static final SymbolLookup PVIF_LOOKUP = SymbolLookup.loaderLookup();
 
     private static final MethodHandle DECODE_IMAGE = findFunction("pv_decode_image", PVIF_LOOKUP, FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     private static final MethodHandle LAST_ERROR = findFunction("pv_get_last_error", PVIF_LOOKUP, FunctionDescriptor.of(ADDRESS));

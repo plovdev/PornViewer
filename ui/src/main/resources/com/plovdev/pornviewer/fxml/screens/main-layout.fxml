@@ -13,36 +13,54 @@
 
     <BorderPane>
         <top>
-            <HBox alignment="CENTER_LEFT" spacing="50" style="-fx-padding: 8 12 8 12;">
-                <HBox spacing="5">
-                    <PluginSelectorCombobox fx:id="pluginSelector"/>
-                    <Button text="⋮" styleClass="plugin-settings" onAction="#handlePluginSettings"/>
+            <VBox>
+                <MenuBar useSystemMenuBar="true">
+                    <Menu text="Логи">
+                        <MenuItem text="Посмотреть логи"/>
+                        <MenuItem text="Crash Reports"/>
+                        <MenuItem text="Управление логами"/>
+                    </Menu>
+                    <Menu text="О Программе">
+                        <MenuItem text="Сайт программы"/>
+                        <MenuItem text="Лицензия"/>
+                    </Menu>
+                    <Menu text="Настройки">
+                        <MenuItem text="Открыть настройки"/>
+                        <MenuItem text="Список плагинов"/>
+                    </Menu>
+                </MenuBar>
+
+                <HBox alignment="CENTER_LEFT" spacing="50" style="-fx-padding: 8 12 8 12;">
+                    <HBox spacing="5">
+                        <PluginSelectorCombobox fx:id="pluginSelector"/>
+                        <Button text="⋮" styleClass="plugin-settings" onAction="#handlePluginSettings"/>
+                    </HBox>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <fx:define>
+                            <ToggleGroup fx:id="networkGroup"/>
+                        </fx:define>
+                        <ToggleButton fx:id="netDirect" text="Прямое" selected="true" toggleGroup="$networkGroup"/>
+                        <ToggleButton fx:id="netProxy" text="Прокси" toggleGroup="$networkGroup"/>
+
+                        <Circle fx:id="netStatus" radius="7" styleClass="net-status-indicator"/>
+                    </HBox>
+
+                    <Button styleClass="notify-button" onAction="#handleToggleNotifies">
+                        <graphic>
+                            <SVGPath
+                                    content="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5.5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.18C7.64 5.86 6 8.43 6 11.5V16l-2 2v1h16v-1l-2-2z"
+                                    scaleX="1.1"
+                                    scaleY="1.1"
+                                    stroke="WHITE"
+                                    strokeWidth="2"
+                                    fill="TRANSPARENT"/>
+                        </graphic>
+                    </Button>
                 </HBox>
-
-                <Region HBox.hgrow="ALWAYS"/>
-
-                <HBox alignment="CENTER_LEFT" spacing="10">
-                    <fx:define>
-                        <ToggleGroup fx:id="networkGroup"/>
-                    </fx:define>
-                    <ToggleButton fx:id="netDirect" text="Прямое" selected="true" toggleGroup="$networkGroup"/>
-                    <ToggleButton fx:id="netProxy" text="Прокси" toggleGroup="$networkGroup"/>
-
-                    <Circle fx:id="netStatus" radius="7" styleClass="net-status-indicator"/>
-                </HBox>
-
-                <Button styleClass="notify-button" onAction="#handleToggleNotifies">
-                    <graphic>
-                        <SVGPath
-                                content="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5.5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.18C7.64 5.86 6 8.43 6 11.5V16l-2 2v1h16v-1l-2-2z"
-                                scaleX="1.1"
-                                scaleY="1.1"
-                                stroke="WHITE"
-                                strokeWidth="2"
-                                fill="TRANSPARENT"/>
-                    </graphic>
-                </Button>
-            </HBox>
+            </VBox>
         </top>
 
         <center>

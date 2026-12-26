@@ -3,6 +3,7 @@ package com.plovdev.pornviewer.init;
 import com.plovdev.pornviewer.core.http.InternalHttpClient;
 import com.plovdev.pornviewer.core.utils.Globals;
 import com.plovdev.pornviewer.pvvasupport.loading.PVVALoaderManager;
+import com.plovdev.pornviewer.system.SystemApi;
 import com.plovdev.pornviewer.system.network.NetworkManager;
 import org.plovdev.pvva.plugins.PVVAHostProviderManager;
 
@@ -14,8 +15,9 @@ public class CommonInitializer implements AppInitializer {
 
     @Override
     public void initialize() {
-        PVVAHostProviderManager.setPluginsProvider(PVVALoaderManager::getCachedPlugin);
+        SystemApi.init();
         NetworkManager.init();
+        PVVAHostProviderManager.setPluginsProvider(PVVALoaderManager::getCachedPlugin);
     }
 
     @Override
