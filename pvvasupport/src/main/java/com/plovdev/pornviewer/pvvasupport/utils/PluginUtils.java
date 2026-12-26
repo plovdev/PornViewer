@@ -2,6 +2,7 @@ package com.plovdev.pornviewer.pvvasupport.utils;
 
 import com.plovdev.pornviewer.core.models.adapter.PluginInfo;
 import com.plovdev.pornviewer.database.tables.PluginsProvider;
+import com.plovdev.pornviewer.services.crypto.HexUtils;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.plovdev.pvva.models.PVVAHeader;
@@ -21,6 +22,6 @@ public final class PluginUtils {
         PVVAHeader header = host.header();
         PluginJson json = host.pluginJson();
 
-        return new PluginInfo(header.getPluginId(), host.getSystemPluginId(), json.developerId(), json.title(), json.version(), json.description(), json.author(), json.authorPage().orElse(null), json.licenseUrl().orElse(null), json.homepage().orElse(null), null, header.getMinAppVersion(), header.getMaxAppVersion(), header.getBuildId());
+        return new PluginInfo(header.getPluginId(), HexUtils.ofHex(header.getSystemPluginId()), json.developerId(), json.title(), json.version(), json.description(), json.author(), json.authorPage().orElse(null), json.licenseUrl().orElse(null), json.homepage().orElse(null), null, header.getMinAppVersion(), header.getMaxAppVersion(), header.getBuildId());
     }
 }

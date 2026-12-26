@@ -15,6 +15,8 @@ builds
 
 systemapi/src/main/cpp/build
 systemapi/src/main/cpp/build/**
+build
+build/**
 
 PornViewer 2/
 PornViewer 2/**

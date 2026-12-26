@@ -6,6 +6,7 @@ import com.plovdev.pornviewer.core.models.adapter.PluginInfo;
 import com.plovdev.pornviewer.core.models.adapter.PluginsListItem;
 import com.plovdev.pornviewer.database.tables.PluginsProvider;
 import com.plovdev.pornviewer.pvvasupport.loading.utils.PluginsImportUtils;
+import com.plovdev.pornviewer.services.crypto.HexUtils;
 import com.plovdev.pornviewer.services.files.PVFileManager;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -52,7 +53,7 @@ public final class PVVALoaderManager {
     }
 
     public static void directlyLoadHost(PVVAHost host) {
-        CACHED_ADAPTERS.put(host.getSystemPluginId(), host);
+        CACHED_ADAPTERS.put(HexUtils.ofHex(host.header().getSystemPluginId()), host);
     }
 
     public static @NonNull PVVAHost importPlugin(Path pluginPath) {

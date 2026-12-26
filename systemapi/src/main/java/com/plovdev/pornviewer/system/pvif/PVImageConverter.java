@@ -7,7 +7,6 @@ import org.jspecify.annotations.NonNull;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.SymbolLookup;
 import java.lang.invoke.MethodHandle;
 
 import static com.plovdev.pornviewer.system.utils.NativeUtils.findFunction;
@@ -15,11 +14,9 @@ import static com.plovdev.pornviewer.system.utils.NativeUtils.strlen;
 import static java.lang.foreign.ValueLayout.*;
 
 public final class PVImageConverter {
-    private static final SymbolLookup PVIF_LOOKUP = SymbolLookup.loaderLookup();
-
-    private static final MethodHandle DECODE_IMAGE = findFunction("pv_decode_image", PVIF_LOOKUP, FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
-    private static final MethodHandle LAST_ERROR = findFunction("pv_get_last_error", PVIF_LOOKUP, FunctionDescriptor.of(ADDRESS));
-    private static final MethodHandle FREE_BUFFER = findFunction("pv_free_buffer", PVIF_LOOKUP, FunctionDescriptor.ofVoid(ADDRESS));
+    private static final MethodHandle DECODE_IMAGE = findFunction("pv_decode_image", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle LAST_ERROR = findFunction("pv_get_last_error", FunctionDescriptor.of(ADDRESS));
+    private static final MethodHandle FREE_BUFFER = findFunction("pv_free_buffer", FunctionDescriptor.ofVoid(ADDRESS));
 
     private PVImageConverter() {
         throw new UnsupportedOperationException();

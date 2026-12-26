@@ -9,7 +9,7 @@ module systemapi {
     exports com.plovdev.pornviewer.system.exceptions;
     exports com.plovdev.pornviewer.system.events;
     exports com.plovdev.pornviewer.system.network;
-    exports com.plovdev.pornviewer.system.protect;
     exports com.plovdev.pornviewer.system.pvif;
+    exports com.plovdev.pornviewer.system.splashscreen;
     exports com.plovdev.pornviewer.system;
 }

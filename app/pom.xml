@@ -103,7 +103,7 @@
                             <createSourcesJar>false</createSourcesJar>
                             <shadedArtifactAttached>false</shadedArtifactAttached>
                             <minimizeJar>false</minimizeJar>
-                            <finalName>../../builds/PornViewer</finalName>
+                            <outputFile>${maven.multiModuleProjectDirectory}/build/PornViewer.jar</outputFile>
                         </configuration>
                     </execution>
                 </executions>

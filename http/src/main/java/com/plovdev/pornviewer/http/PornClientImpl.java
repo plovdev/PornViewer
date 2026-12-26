@@ -17,6 +17,7 @@ import com.plovdev.pornviewer.pvvasupport.exceptions.NoSuchRequestProviderExcept
 import com.plovdev.pornviewer.pvvasupport.exceptions.PluginUnsupportedOperationException;
 import com.plovdev.pornviewer.pvvasupport.loading.PVVALoaderManager;
 import com.plovdev.pornviewer.pvvasupport.parser.ScriptEngineExecutor;
+import com.plovdev.pornviewer.services.crypto.HexUtils;
 import com.plovdev.pornviewer.services.http.UriBuilder;
 import com.plovdev.pornviewer.core.models.video.DownloadedVideoInfo;
 import com.plovdev.pornviewer.settings.SettingsManager;
@@ -77,7 +78,7 @@ public final class PornClientImpl implements PornClient {
         this.baseUrl = new AtomicReference<>(resourceConfig.baseUrl());
         this.scriptEngine = new ScriptEngineExecutor(host);
         this.pluginName = host.pluginJson().title();
-        this.systemPluginId = host.getSystemPluginId();
+        this.systemPluginId = HexUtils.ofHex(host.header().getSystemPluginId());
     }
 
     private @NonNull PornRequestProvider createProvider(@NonNull HttpConfig config) {

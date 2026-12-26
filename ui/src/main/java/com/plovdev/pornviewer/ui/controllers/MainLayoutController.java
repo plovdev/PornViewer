@@ -8,7 +8,10 @@ import com.plovdev.pornviewer.ui.components.pluginselector.PluginSelectorCombobo
 import com.plovdev.pornviewer.ui.components.pluginselector.PluginSelectorItem;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Circle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,6 +28,18 @@ public class MainLayoutController {
     private PluginSelectorCombobox pluginSelector;
 
     @FXML
+    private ToggleGroup networkGroup;
+
+    @FXML
+    private ToggleButton netDirect;
+
+    @FXML
+    private ToggleButton netProxy;
+
+    @FXML
+    private Circle netStatus;
+
+    @FXML
     private VBox toastContainer;
 
     @FXML
@@ -32,6 +47,9 @@ public class MainLayoutController {
 
     @FXML
     public void initialize() {
+        NetworkController networkController = new NetworkController(networkGroup, netDirect, netProxy, netStatus);
+        networkController.init();
+        GlobalEventManager.registerListener(networkController);
         GlobalEventManager.registerListener(pornTabPane.getController());
         pornTabPane.init();
         notifyPaneController.setToastContainer(toastContainer);

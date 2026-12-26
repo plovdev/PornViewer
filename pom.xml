@@ -56,7 +56,7 @@
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <pvva.version>2.1</pvva.version>
+        <pvva.version>2.2</pvva.version>
         <eda.version>1.1</eda.version>
 
         <caffeine.version>3.2.4</caffeine.version>
@@ -149,6 +149,16 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.7.0</version>
+                <configuration>
+                    <outputDirectory>${maven.multiModuleProjectDirectory}/build/mods</outputDirectory>
+                    <includeScope>runtime</includeScope>
+                    <overWriteIfNewer>true</overWriteIfNewer>
+                </configuration>
             </plugin>
         </plugins>
     </build>

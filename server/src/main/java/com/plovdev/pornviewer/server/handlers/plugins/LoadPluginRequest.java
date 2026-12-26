@@ -8,6 +8,7 @@ import com.plovdev.pornviewer.pvvasupport.loading.PVVALoaderManager;
 import com.plovdev.pornviewer.security.DigestUtils;
 import com.plovdev.pornviewer.server.utils.RequestUtils;
 import com.plovdev.pornviewer.server.utils.ServerSendsUtils;
+import com.plovdev.pornviewer.services.crypto.HexUtils;
 import com.plovdev.pornviewer.services.files.PVFileManager;
 import com.sun.net.httpserver.HttpExchange;
 import org.jspecify.annotations.NonNull;
@@ -33,14 +34,14 @@ public class LoadPluginRequest implements PluginRequestHandler {
         String pluginName = pluginFile.getName();
         try (PVVAReader reader = new DefaultPVVAReader(Path.of(absoluteFileName))) {
             PVVAHost host = reader.readVideoAdapter();
-            String systemPluginId = host.getSystemPluginId();
+            String systemPluginId = HexUtils.ofHex(host.header().getSystemPluginId());
             synchronized (this) {
                 boolean contains = PluginsProvider.containsAdapter(systemPluginId);
                 if (!contains) {
                     VerifiedHashes.addVerifiedHash(new VerifiedHash(systemPluginId, VerifiedHash.HashedFileType.PLUGIN, PVFileManager.getPvPluginPath(systemPluginId), DigestUtils.sha256(reader.getReadData().array())));
                     PVVAHeader header = host.header();
                     PluginJson json = host.pluginJson();
-                    PluginsProvider.addAdapter(new PluginInfo(header.getPluginId(), host.getSystemPluginId(), json.developerId(), json.title(), json.version(), json.description(), json.author(), json.authorPage().orElse(null), json.licenseUrl().orElse(null), json.homepage().orElse(null), null, header.getMinAppVersion(), header.getMaxAppVersion(), header.getBuildId()));
+                    PluginsProvider.addAdapter(new PluginInfo(header.getPluginId(), systemPluginId, json.developerId(), json.title(), json.version(), json.description(), json.author(), json.authorPage().orElse(null), json.licenseUrl().orElse(null), json.homepage().orElse(null), null, header.getMinAppVersion(), header.getMaxAppVersion(), header.getBuildId()));
                     PVVALoaderManager.directlyLoadHost(host);
                     ServerSendsUtils.send200(exchange, "Plugin was loaded successfully");
                 } else {

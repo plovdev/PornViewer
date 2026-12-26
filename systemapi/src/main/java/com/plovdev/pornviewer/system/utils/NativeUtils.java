@@ -13,9 +13,10 @@ import java.lang.invoke.VarHandle;
 public final class NativeUtils {
     public static final Linker LINKER = Linker.nativeLinker();
     public static final SymbolLookup DEFAULT_LOOKUP = LINKER.defaultLookup();
+    public static final SymbolLookup LOADER_LOOKUP = SymbolLookup.loaderLookup();
     public static final Arena ARENA = Arena.ofShared();
 
-    private static final MethodHandle STR_LEN = findFunction("strlen", FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS));
+    private static final MethodHandle STR_LEN = findFunction("strlen", DEFAULT_LOOKUP, FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS));
 
     private NativeUtils() {
         throw new UnsupportedOperationException();
@@ -30,7 +31,7 @@ public final class NativeUtils {
     }
 
     public static @NonNull MethodHandle findFunction(String name, FunctionDescriptor fd) {
-        return findFunction(name, DEFAULT_LOOKUP, fd);
+        return findFunction(name, LOADER_LOOKUP, fd);
     }
 
     public static @NonNull MethodHandle findJavaFunction(MethodHandles.Lookup lookup, String name, Class<?> cls, MethodType type) {

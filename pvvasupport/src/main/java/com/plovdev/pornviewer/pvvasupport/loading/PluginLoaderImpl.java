@@ -5,6 +5,7 @@ import com.plovdev.pornviewer.pvvasupport.loading.utils.PluginsImportUtils;
 import com.plovdev.pornviewer.pvvasupport.exceptions.PluginLoadingException;
 import com.plovdev.pornviewer.pvvasupport.verifiers.HashPluginVerifier;
 import com.plovdev.pornviewer.pvvasupport.verifiers.SignaturePluginVerifier;
+import com.plovdev.pornviewer.services.crypto.HexUtils;
 import org.jspecify.annotations.NonNull;
 import org.plovdev.pvva.models.PVVAHost;
 import org.plovdev.pvva.models.PluginJson;
@@ -47,7 +48,7 @@ public class PluginLoaderImpl implements PluginLoader {
             byte[] pluginData = Files.readAllBytes(path);
             try (PVVAReader reader = new ByteArrayPVVAReader(pluginData)) {
                 PVVAHost host = reader.readVideoAdapter();
-                return PluginsImportUtils.checkLoadedHost(new HashPluginVerifier(host.getSystemPluginId()), host, pluginData);
+                return PluginsImportUtils.checkLoadedHost(new HashPluginVerifier(HexUtils.ofHex(host.header().getSystemPluginId())), host, pluginData);
             }
         } catch (IOException e) {
             throw new PluginLoadingException("Error to load pvva plugin", e);

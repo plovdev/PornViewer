@@ -1,5 +1,6 @@
 package com.plovdev.pornviewer.ui.components;
 
+import com.plovdev.pornviewer.core.events.BasicChannelEvent;
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
 import com.plovdev.pornviewer.core.utils.Globals;
 import com.plovdev.pornviewer.http.PornClient;
@@ -54,6 +55,15 @@ public class PornTabPaneController implements ComponentController {
     @Subscribe(channel = PluginAdapterChanged.CHANNEL)
     void onPluginChanged(PluginAdapterChanged changed) {
         PornClientHolder.setPornClient(new PornClientImpl()); // Update client plugin
+        updateContent();
+    }
+
+    @Subscribe(channel = "app.content.status")
+    void onResfreshContent(BasicChannelEvent event) {
+        updateContent();
+    }
+
+    private void updateContent() {
         homeTab.setDirty(true);
         modelsTab.setDirty(true);
         if (tabPane.getSelectionModel().getSelectedItem() instanceof PornTab selected && selected.isDirty()) {

@@ -11,6 +11,7 @@ import com.plovdev.pornviewer.pvvasupport.utils.PluginUtils;
 import com.plovdev.pornviewer.pvvasupport.verifiers.PluginVerifier;
 import com.plovdev.pornviewer.pvvasupport.verifiers.SignaturePluginVerifier;
 import com.plovdev.pornviewer.security.DigestUtils;
+import com.plovdev.pornviewer.services.crypto.HexUtils;
 import com.plovdev.pornviewer.services.files.PVFileManager;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
@@ -59,7 +60,7 @@ public final class PluginsImportUtils {
             try (PVVAReader reader = new ByteArrayPVVAReader(pluginData)) {
                 PVVAHost host = reader.readVideoAdapter();
                 checkLoadedHost(new SignaturePluginVerifier(host.pluginJson().developerId()), host, pluginData);
-                saveDownloadedPlugin(host.getSystemPluginId(), host, pluginData);
+                saveDownloadedPlugin(HexUtils.ofHex(host.header().getSystemPluginId()), host, pluginData);
                 return host;
             }
         } catch (IOException e) {
@@ -74,7 +75,7 @@ public final class PluginsImportUtils {
             PluginValidator.validatePlugin(host);
             return host;
         } else {
-            throw new PluginNotVerifiedException("Plugin " + host.getSystemPluginId() + " is not verified.");
+            throw new PluginNotVerifiedException("Plugin " + host.header().getPluginId() + " is not verified.");
         }
     }
 }

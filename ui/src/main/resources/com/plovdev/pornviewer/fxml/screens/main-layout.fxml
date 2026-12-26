@@ -42,7 +42,7 @@
                         <fx:define>
                             <ToggleGroup fx:id="networkGroup"/>
                         </fx:define>
-                        <ToggleButton fx:id="netDirect" text="Прямое" selected="true" toggleGroup="$networkGroup"/>
+                        <ToggleButton fx:id="netDirect" text="Прямое" toggleGroup="$networkGroup"/>
                         <ToggleButton fx:id="netProxy" text="Прокси" toggleGroup="$networkGroup"/>
 
                         <Circle fx:id="netStatus" radius="7" styleClass="net-status-indicator"/>

@@ -51,6 +51,8 @@ public class PornViewerApplication extends Application {
         });
 
         GlobalEventManager.broadcastEvent(new BasicChannelEvent("app.initializing.finish"));
+        primaryStage.toFront();
+        primaryStage.requestFocus();
     }
 
     @Override
