@@ -7,7 +7,9 @@ import org.plovdev.eda.reflect.Subscribe;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.imageio.ImageIO;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 
 public class SplashScreenHandler {
     private static final Logger log = LoggerFactory.getLogger(SplashScreenHandler.class);
@@ -16,6 +18,7 @@ public class SplashScreenHandler {
 
     private Rectangle splashBounds;
     private Graphics2D splashGraphics;
+    private BufferedImage splashImage;
 
     public SplashScreenHandler() {
         splashScreen = SplashScreen.getSplashScreen();
@@ -33,11 +36,19 @@ public class SplashScreenHandler {
             splashGraphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
             splashGraphics.setFont(new Font("SansSerif", Font.PLAIN, 13));
             splashGraphics.setColor(ORANGE);
+
+            try {
+                splashImage = ImageIO.read(splashScreen.getImageURL());
+            } catch (Exception e) {
+                log.error("Unable load splash screen: ", e);
+            }
         }
     }
 
     public void onNextInitStep(@NonNull InitType result, int value) {
-        if (splashScreen != null && splashGraphics != null) {
+        if (splashScreen != null && splashGraphics != null && splashImage != null) {
+            splashGraphics.drawImage(splashImage, 0, 0, null);
+
             int maxProgressBarWidth = (int) (splashBounds.width * 0.9);
             int currentWidth = (maxProgressBarWidth * value) / 100;
             splashGraphics.fillRoundRect(32, 300, currentWidth, 6, 4, 4);
@@ -50,11 +61,8 @@ public class SplashScreenHandler {
             int textY = 325;
             int clearY = textY - fm.getAscent();
 
-            splashGraphics.setColor(Color.BLACK);
-            splashGraphics.fillRect(10, clearY, splashBounds.width - 20, textHeight);
             splashGraphics.setColor(ORANGE);
             splashGraphics.drawString(text, textX, textY);
-
             splashScreen.update();
         }
     }
