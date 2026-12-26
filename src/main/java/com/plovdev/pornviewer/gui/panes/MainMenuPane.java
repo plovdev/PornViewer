@@ -6,7 +6,6 @@ import com.plovdev.pornviewer.events.listeners.PornUpdateListener;
 import com.plovdev.pornviewer.gui.filters.CategoryManager;
 import com.plovdev.pornviewer.gui.filters.TrianglePaginationBlock;
 import com.plovdev.pornviewer.gui.panes.pagination.MainPagination;
-import com.plovdev.pornviewer.gui.toast.Toast;
 import com.plovdev.pornviewer.gui.utils.DeepSearcher;
 import com.plovdev.pornviewer.httpquering.PornChecker;
 import com.plovdev.pornviewer.httpquering.PornParser;
@@ -25,7 +24,6 @@ import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.input.KeyCode;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.*;
 import org.jetbrains.annotations.Contract;
@@ -164,13 +162,6 @@ public class MainMenuPane extends AnchorPane {
         pane.getStyleClass().add("main-pane-content");
         pane.setPadding(new Insets(10, 10, 50, 10));
         runPornParsing(pane, resourcer.baseUrl());
-
-        setOnKeyPressed(e -> {
-            if (e.getCode() == KeyCode.T) {
-                Toast.showToast("Тестовое уведомление");
-            }
-        });
-
         MainPagination pagination = new MainPagination(pane, block);
 
         field.setOnAction(e -> {

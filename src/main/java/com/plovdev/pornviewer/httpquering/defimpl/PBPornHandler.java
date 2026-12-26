@@ -27,7 +27,7 @@ public class PBPornHandler {
     }
 
     public PBPornHandler() {
-        requestProvider = new HttpClientRequstProvider();
+        this(RequestProvider.OK_HTTP);
     }
 
     public PornRequestProvider getRequestProvider() {

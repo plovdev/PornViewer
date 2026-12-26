@@ -8,11 +8,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.InputStream;
-import java.net.InetSocketAddress;
-import java.net.Proxy;
 import java.net.UnknownHostException;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 public class OkHttpRequestProvider implements PornRequestProvider {
@@ -28,30 +27,6 @@ public class OkHttpRequestProvider implements PornRequestProvider {
                 .followRedirects(true)
                 .connectionPool(new ConnectionPool(40, 1, TimeUnit.MINUTES))
                 .retryOnConnectionFailure(true)
-                .addInterceptor(chain -> {
-                    Request originalRequest = chain.request();
-                    String existingCookies = originalRequest.header("Cookie");
-                    String cookieHeader = "userToken=" + sessionToken;
-
-                    if (existingCookies != null && !existingCookies.isEmpty()) {
-                        cookieHeader = existingCookies + "; " + cookieHeader;
-                    }
-                    Request.Builder builder = originalRequest.newBuilder().header("Cookie", cookieHeader);
-                    return chain.proceed(builder.build());
-                })
-                .cookieJar(new CookieJar() {
-                    private final Map<String, List<Cookie>> cookieStore = new ConcurrentHashMap<>();
-
-                    @Override
-                    public void saveFromResponse(@NotNull HttpUrl url, @NotNull List<Cookie> cookies) {
-                        cookieStore.put(url.host(), cookies);
-                    }
-
-                    @Override
-                    public @NotNull List<Cookie> loadForRequest(@NotNull HttpUrl url) {
-                        return cookieStore.getOrDefault(url.host(), new ArrayList<>());
-                    }
-                })
                 .build();
     }
 

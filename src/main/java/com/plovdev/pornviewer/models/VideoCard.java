@@ -149,7 +149,7 @@ public class VideoCard extends PornCard {
     }
 
     @Override
-    public void render() {
+    public synchronized void render() {
         try {
             StackPane mainContainer = new StackPane();
             mainContainer.setMaxWidth(400);
@@ -178,10 +178,11 @@ public class VideoCard extends PornCard {
             previewLoader.execute(() -> {
                 try {
                     Image image;
-                    if (pic.endsWith(".webp")) {
-                        image = SwingFXUtils.toFXImage(ImageIO.read(new ByteArrayInputStream(handler.getBytes(pic))), null);
+                    pic = pic.replace("https://pic.vidd365.com", "https://i.vidd365.com");
+                    if (getPic().endsWith(".webp")) {
+                        image = SwingFXUtils.toFXImage(ImageIO.read(new ByteArrayInputStream(handler.getBytes(getPic()))), null);
                     } else {
-                        image = new Image(pic);
+                        image = new Image(getPic());
                     }
                     ImageView view = new ImageView(image);
                     view.setSmooth(true);

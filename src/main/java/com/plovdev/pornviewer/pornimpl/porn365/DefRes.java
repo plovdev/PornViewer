@@ -5,7 +5,7 @@ import com.plovdev.pornviewer.httpquering.Resourcer;
 import java.util.List;
 
 public class DefRes implements Resourcer {
-    public static final String BASE = "http://1porno365.fun";
+    public static final String BASE = "http://2porno365.vip";
 
     @Override
     public String baseUrl() {

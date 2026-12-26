@@ -55,7 +55,7 @@ public class DefPornParser implements PornParser {
 
         // 3. Ссылка на превью (thumbnail)
         Element img = link.selectFirst("img");
-        pornCard.setPic(img.attr("abs:src"));
+        pornCard.setPic(img.attr("src"));
 
         // 4. Название видео
         Element title = link.selectFirst("p");
