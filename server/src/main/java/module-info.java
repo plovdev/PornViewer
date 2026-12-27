@@ -13,5 +13,7 @@ module server {
     requires security;
     requires services;
 
+    exports com.plovdev.pornviewer.server.models to com.google.gson;
+    opens com.plovdev.pornviewer.server.models to com.google.gson;
     exports com.plovdev.pornviewer.server to app;
 }

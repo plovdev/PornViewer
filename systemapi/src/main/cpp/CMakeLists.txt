@@ -10,6 +10,8 @@ include(FetchContent)
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+set(SDL_LIBC ON CACHE BOOL "" FORCE)
+
 set(SDL_AUDIO OFF CACHE BOOL "" FORCE)
 set(SDL_VIDEO OFF CACHE BOOL "" FORCE)
 set(SDL_RENDER OFF CACHE BOOL "" FORCE)
@@ -21,7 +23,20 @@ set(SDL_POWER OFF CACHE BOOL "" FORCE)
 set(SDL_SENSOR OFF CACHE BOOL "" FORCE)
 set(SDL_DIALOG OFF CACHE BOOL "" FORCE)
 set(SDL_GPU OFF CACHE BOOL "" FORCE)
-set(SDLIMAGE_BACKEND_IMAGEIO OFF CACHE BOOL "" FORCE)
+set(SDL_TRAY OFF CACHE BOOL "" FORCE)
+set(SDL_DYNAPI OFF CACHE BOOL "" FORCE)
+
+set(SDL_EVENTS OFF CACHE BOOL "" FORCE)
+set(SDL_TIMERS OFF CACHE BOOL "" FORCE)
+set(SDL_THREADS OFF CACHE BOOL "" FORCE)
+set(SDL_FILESYSTEM OFF CACHE BOOL "" FORCE)
+set(SDL_LOCALE OFF CACHE BOOL "" FORCE)
+set(SDL_MISC OFF CACHE BOOL "" FORCE)
+set(SDL_CPUINFO OFF CACHE BOOL "" FORCE)
+set(SDL_ATOMIC OFF CACHE BOOL "" FORCE)
+set(SDL_ASSEMBLY OFF CACHE BOOL "" FORCE)
+set(SDL_DBUS OFF CACHE BOOL "" FORCE)
+set(SDL_IBUS OFF CACHE BOOL "" FORCE)
 
 FetchContent_Declare(
     SDL3
@@ -43,8 +58,6 @@ set(SDLIMAGE_JPG ON CACHE BOOL "" FORCE)
 
 set(SDLIMAGE_WEBP_SHARED OFF CACHE BOOL "" FORCE)
 set(FETCHCONTENT_QUIET OFF)
-set(SDL_TRAY OFF CACHE BOOL "" FORCE)
-set(SDL_DYNAPI OFF CACHE BOOL "" FORCE)
 
 FetchContent_Declare(
     SDL3_image
@@ -65,6 +78,22 @@ if(APPLE)
 endif()
 
 add_library(pornviewer SHARED network.h pvif.h pvif.cpp)
+
+include(CheckIPOSupported)
+check_ipo_supported(RESULT ipo_supported)
+if(ipo_supported)
+    set_property(TARGET pornviewer PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
+endif()
+
+if(APPLE)
+    target_link_options(pornviewer PRIVATE -Wl,-dead_strip -Wl,-x)
+elseif(UNIX)
+    target_compile_options(pornviewer PRIVATE -ffunction-sections -fdata-sections)
+    target_link_options(pornviewer PRIVATE -Wl,--gc-sections -Wl,--strip-all)
+elseif(MINGW)
+    target_compile_options(pornviewer PRIVATE -ffunction-sections -fdata-sections)
+    target_link_options(pornviewer PRIVATE -Wl,--gc-sections -Wl,--strip-all)
+endif()
 
 target_compile_definitions(pornviewer PRIVATE PVIMAGE_BUILD NET_MONITOR_EXPORTS)
 target_include_directories(pornviewer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

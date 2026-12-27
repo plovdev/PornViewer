@@ -218,5 +218,6 @@ int main(int argc, char* argv[]) {
     }
 
     dlclose(jvmHandle);
+    std::cout << "PornViewer finished with exit code: " << exitCode << std::endl;
     return exitCode;
 }

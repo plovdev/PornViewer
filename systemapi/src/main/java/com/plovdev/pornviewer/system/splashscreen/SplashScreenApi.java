@@ -33,7 +33,7 @@ public final class SplashScreenApi {
         throw new UnsupportedOperationException();
     }
 
-    public static void unpdateSplash(SplashStatus status) {
+    public static void updateSplash(SplashStatus status) {
         try {
             MemorySegment splashStatusPtr = SPLASH_ARENA.allocate(SPLASH_STATUS.byteSize());
             VALUE.set(splashStatusPtr, 0L, status.value());
