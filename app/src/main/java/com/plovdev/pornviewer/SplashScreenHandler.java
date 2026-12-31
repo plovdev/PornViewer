@@ -1,8 +1,7 @@
 package com.plovdev.pornviewer;
 
 import com.plovdev.pornviewer.init.InitType;
-import com.plovdev.pornviewer.system.splashscreen.SplashScreenApi;
-import com.plovdev.pornviewer.system.splashscreen.SplashStatus;
+import com.plovdev.pornviewer.system.launcher.LauncherApi;
 import org.jspecify.annotations.NonNull;
 import org.plovdev.eda.ChannelEvent;
 import org.plovdev.eda.reflect.Subscribe;
@@ -17,7 +16,7 @@ public class SplashScreenHandler {
 
     public void onNextInitStep(@NonNull InitType status, int value) {
         try {
-            SplashScreenApi.updateSplash(new SplashStatus(value, status.getMessage()));
+            LauncherApi.updateSplash(new LauncherApi.SplashStatus(value, status.getMessage()));
         } catch (Throwable t) {
             log.error("Unable to invoke splash updating: ", t);
         }
@@ -26,7 +25,7 @@ public class SplashScreenHandler {
     @Subscribe(channel = "app.initializing.finish")
     void onInitFinished(ChannelEvent e) {
         try {
-            SplashScreenApi.closeSplash();
+            LauncherApi.closeSplash();
         } catch (Throwable t) {
             log.error("Unable to invoke splash closing: ", t);
         }

@@ -4,13 +4,13 @@ import com.plovdev.pornviewer.core.errorapi.ExceptionManager;
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
 import com.plovdev.pornviewer.init.*;
 import com.plovdev.pornviewer.security.AppPinVerificator;
+import com.plovdev.pornviewer.system.launcher.LauncherApi;
 import com.plovdev.pornviewer.ui.PornViewerApplication;
 import javafx.application.Application;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 public class PornViewer {
@@ -23,7 +23,7 @@ public class PornViewer {
 
         byte[] appPin = null;
         if (AppPinVerificator.isAppPinInstalled()) {
-            appPin = IO.readln("Enter app pin: ").getBytes(StandardCharsets.UTF_16LE);
+            appPin = LauncherApi.requestAppPin();
             boolean checked = AppPinVerificator.verifyAppPin(Arrays.copyOf(appPin, appPin.length));
             if (!checked) {
                 Arrays.fill(appPin, (byte) 0);

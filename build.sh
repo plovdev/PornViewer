@@ -32,7 +32,22 @@ fi
 
 if [ "$SKIP_NATIVE" = false ]; then
   xxd -i app/src/main/resources/splashscreen-2.png > launcher/splash_data.h
-  clang++ -std=c++17 -O2 -Wl,-export_dynamic -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" -framework Cocoa -ldl -lpthread launcher/mac/splash.mm launcher/mac/launcher.cpp -o build/PornViewer
+
+  clang++ -dynamiclib -std=c++17 -O2 -fobjc-arc \
+    -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" \
+    -install_name @rpath/liblauncher.dylib \
+    -framework Cocoa \
+    launcher/mac/splash.mm launcher/mac/auth.mm -o build/liblauncher.dylib
+
+  clang++ -std=c++17 -O2 \
+    -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" \
+    -Lbuild -llauncher -Wl,-rpath,@executable_path \
+    -ldl -lpthread \
+    launcher/mac/launcher.cpp -o build/PornViewer
+
+  strip -x build/liblauncher.dylib
   strip -x build/PornViewer
+
+  codesign --force --sign "PlovDev-signature" --identifier "com.plovdev.pornviewer.launcher" build/liblauncher.dylib
   codesign --force --sign "PlovDev-signature" --identifier "com.plovdev.pornviewer.PornViewer" build/PornViewer
 fi

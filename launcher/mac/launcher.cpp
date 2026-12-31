@@ -10,6 +10,8 @@
 #include <chrono>
 #include <cstring>
 #include "../splash.h"
+#include "../launcher.h"
+#include "../auth.h"
 
 #include <iostream>
 #include <filesystem>
@@ -19,6 +21,50 @@
 #include <cstdlib>
 
 namespace fs = std::filesystem;
+
+static jmethodID getSplashStatusValue;
+static jmethodID getSplashStatusMsgSize;
+static jmethodID getSplashStatusMsg;
+bool JNIInited = false;
+
+static void initJNI(JNIEnv* env) {
+    if (!JNIInited) {
+        jclass splashStatus = env->FindClass("com/plovdev/pornviewer/system/launcher/LauncherApi$SplashStatus");
+        getSplashStatusValue = env->GetMethodID(splashStatus, "value", "()I");
+        getSplashStatusMsgSize = env->GetMethodID(splashStatus, "messageLength", "()I");
+        getSplashStatusMsg = env->GetMethodID(splashStatus, "message", "()Ljava/lang/String;");
+        JNIInited = true;
+    }
+}
+
+extern "C" {
+    JNIEXPORT void JNICALL Java_com_plovdev_pornviewer_system_launcher_LauncherApi_updateSplash(JNIEnv* env, jclass cls, jobject status) {
+        initJNI(env);
+        SplashUpdate update;
+        update.value = env->CallIntMethod(status, getSplashStatusValue);
+        update.msgSize = env->CallIntMethod(status, getSplashStatusMsgSize);
+
+        jstring jmsg = (jstring) env->CallObjectMethod(status, getSplashStatusMsg);
+        if (jmsg == nullptr) {
+            update.message = nullptr;
+            return;
+        }
+        const char* message = env->GetStringUTFChars(jmsg, nullptr);
+        update.message = message;
+        updateSplash(&update);
+        env->ReleaseStringUTFChars(jmsg, message);
+    }
+
+    JNIEXPORT void JNICALL Java_com_plovdev_pornviewer_system_launcher_LauncherApi_closeSplash(JNIEnv* env, jclass cls) {
+        closeSplash();
+    }
+
+    JNIEXPORT jbyteArray JNICALL Java_com_plovdev_pornviewer_system_launcher_LauncherApi_requestAppPin(JNIEnv* env, jclass) {
+        initJNI(env);
+        // TODO: int32_t code = requestInput(uint16_t* outputText, int32_t outputTextSize);
+        return nullptr;
+    }
+}
 
 static bool isDebuggerAttached() {
     int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid() };
@@ -169,6 +215,43 @@ int main(int argc, char* argv[]) {
         if (createJavaVM(&jvm, reinterpret_cast<void**>(&env), &vmArgs) != JNI_OK) {
             std::cerr << "Unable to create JVM exemplar\n";
             exitCode = 1;
+            stopMainEventLoop();
+            return;
+        }
+
+        jclass launcherApiClass = env->FindClass("com/plovdev/pornviewer/system/launcher/LauncherApi");
+        if (!launcherApiClass || env->ExceptionCheck()) {
+            env->ExceptionDescribe();
+            std::cerr << "LauncherApi class not found\n";
+            exitCode = 1;
+            jvm->DestroyJavaVM();
+            stopMainEventLoop();
+            return;
+        }
+
+        JNINativeMethod methods[] = {
+            {
+                const_cast<char*>("updateSplash"),
+                const_cast<char*>("(Lcom/plovdev/pornviewer/system/launcher/LauncherApi$SplashStatus;)V"),
+                reinterpret_cast<void*>(&Java_com_plovdev_pornviewer_system_launcher_LauncherApi_updateSplash)
+            },
+            {
+                const_cast<char*>("closeSplash"),
+                const_cast<char*>("()V"),
+                reinterpret_cast<void*>(&Java_com_plovdev_pornviewer_system_launcher_LauncherApi_closeSplash)
+            },
+            {
+                const_cast<char*>("requestAppPin"),
+                const_cast<char*>("()[B"),
+                reinterpret_cast<void*>(&Java_com_plovdev_pornviewer_system_launcher_LauncherApi_requestAppPin)
+            }
+        };
+
+        if (env->RegisterNatives(launcherApiClass, methods, 3) != JNI_OK || env->ExceptionCheck()) {
+            env->ExceptionDescribe();
+            std::cerr << "Failed to register native methods\n";
+            exitCode = 1;
+            jvm->DestroyJavaVM();
             stopMainEventLoop();
             return;
         }
