@@ -1,4 +1,4 @@
-#include "network.h"
+#include "../network.h"
 #include <Network/Network.h>
 #include <atomic>
 

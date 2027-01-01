@@ -3,7 +3,6 @@ module systemapi {
     requires org.jspecify;
     requires org.slf4j;
     requires eda;
-    requires java.desktop;
     requires org.jetbrains.annotations;
 
     exports com.plovdev.pornviewer.system.exceptions;
@@ -11,5 +10,6 @@ module systemapi {
     exports com.plovdev.pornviewer.system.network;
     exports com.plovdev.pornviewer.system.pvif;
     exports com.plovdev.pornviewer.system.launcher;
+    exports com.plovdev.pornviewer.system.desktoputils;
     exports com.plovdev.pornviewer.system;
 }

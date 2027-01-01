@@ -32,11 +32,11 @@ public class PornViewer {
         }
 
         ExceptionManager.init();
-        setupAppInitializer(args, handler, appPin); // will be erease in bottom layers
+        setupAppInitializer(args, appPin); // will be erease in bottom layers
         Application.launch(PornViewerApplication.class, args);
     }
 
-    private static void setupAppInitializer(String @NonNull [] args, SplashScreenHandler handler, byte[] appPin) {
+    private static void setupAppInitializer(String @NonNull [] args, byte[] appPin) {
         GlobalEventManager.registerListener(handler);
 
         new InitializationManager(args)

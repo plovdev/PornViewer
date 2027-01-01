@@ -77,7 +77,7 @@ if(APPLE)
     endif()
 endif()
 
-add_library(pornviewer SHARED network.h pvif.h pvif.cpp)
+add_library(pornviewer SHARED desktop-utils.h network.h pvif.h pvif.cpp)
 
 include(CheckIPOSupported)
 check_ipo_supported(RESULT ipo_supported)
@@ -104,13 +104,13 @@ target_link_libraries(pornviewer PRIVATE
 )
 
 if(APPLE)
-    target_sources(pornviewer PRIVATE network-mac.cpp)
+    target_sources(pornviewer PRIVATE mac/network-mac.cpp mac/desktop-utils-mac.cpp)
     target_compile_options(pornviewer PRIVATE -fblocks)
     target_link_libraries(pornviewer PRIVATE "-framework Network")
 endif()
 
 if(WIN32)
-    target_sources(pornviewer PRIVATE network-win.cpp)
+    target_sources(pornviewer PRIVATE win/network-win.cpp win/desktop-utils-win.cpp)
     target_link_libraries(pornviewer PRIVATE iphlpapi ws2_32)
 endif()
 

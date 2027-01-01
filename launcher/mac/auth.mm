@@ -1,11 +1,16 @@
 #import <Cocoa/Cocoa.h>
 #include <cstring>
+#include <cstdlib>
 #include "../auth.h"
 
-static int32_t showDialog(uint16_t* outputText, int32_t outputTextSize) {
+static int32_t showDialog(uint8_t** outputText, int32_t* outputTextSize) {
     @autoreleasepool {
         [NSApplication sharedApplication];
         NSAlert* alert = [[NSAlert alloc] init];
+        NSImage* lockIcon = [NSImage imageNamed:NSImageNameLockLockedTemplate];
+        [lockIcon setSize:NSMakeSize(64, 64)];
+        [alert setIcon:lockIcon];
+
         [alert addButtonWithTitle:@"OK"];
         [alert addButtonWithTitle:@"Cancel"];
         [alert setMessageText:@"Enter PornViewer Password:"];
@@ -20,28 +25,32 @@ static int32_t showDialog(uint16_t* outputText, int32_t outputTextSize) {
             return -2;
         }
         NSString* password = [input stringValue];
+        NSUInteger byteLen = [password lengthOfBytesUsingEncoding:NSUTF16LittleEndianStringEncoding];
+        uint8_t* buf = static_cast<uint8_t*>(std::malloc(byteLen + 2));
+        if (buf == nullptr) {
+            return -3;
+        }
         NSUInteger usedBytes = 0;
-        BOOL ok = [password getBytes:outputText maxLength:(NSUInteger)(outputTextSize - 1) * sizeof(uint16_t) usedLength:&usedBytes encoding:NSUTF16LittleEndianStringEncoding options:0 range:NSMakeRange(0, [password length]) remainingRange:NULL];
+        BOOL ok = [password getBytes:buf maxLength:byteLen usedLength:&usedBytes encoding:NSUTF16LittleEndianStringEncoding options:0 range:NSMakeRange(0, [password length]) remainingRange:NULL];
         [input setStringValue:@""];
         if (ok) {
-            outputText[usedBytes / 2] = 0;
+            buf[usedBytes] = 0;
+            buf[usedBytes + 1] = 0;
+            *outputText = buf;
+            *outputTextSize = (int32_t)usedBytes;
             return 0;
+        } else {
+            std::memset(buf, 0, byteLen + 2);
+            std::free(buf);
+            return -3;
         }
-        std::memset(outputText, 0, outputTextSize * sizeof(uint16_t));
     }
     return -3;
 }
 
-/*
-Return codes:
--3: unknown error;
--2: bad button pressed;
--1: illegal args;
- 0: success
-*/
 extern "C" __attribute__((visibility("default")))
-int32_t requestInput(uint16_t* outputText, int32_t outputTextSize) {
-    if (outputText == nullptr || outputTextSize <= 1) {
+int32_t requestInput(uint8_t** outputText, int32_t* outputTextSize) {
+    if (outputText == nullptr || outputTextSize == nullptr) {
         return -1;
     }
 

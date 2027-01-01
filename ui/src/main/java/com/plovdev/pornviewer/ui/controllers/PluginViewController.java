@@ -2,6 +2,7 @@ package com.plovdev.pornviewer.ui.controllers;
 
 import com.plovdev.pornviewer.core.events.GlobalEventManager;
 import com.plovdev.pornviewer.core.models.adapter.PluginInfo;
+import com.plovdev.pornviewer.system.desktoputils.DesktopUtils;
 import com.plovdev.pornviewer.ui.components.PluginView;
 import com.plovdev.pornviewer.ui.events.PluginsChanged;
 import com.plovdev.pornviewer.ui.tools.ComponentController;
@@ -19,7 +20,6 @@ import org.plovdev.pvva.utils.VersionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.awt.*;
 import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.util.Base64;
@@ -118,12 +118,7 @@ public class PluginViewController implements ComponentController {
     }
 
     private void openInBrowser(URI uri) {
-        try {
-            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-                Desktop.getDesktop().browse(uri);
-            }
-        } catch (Exception ignored) {
-        }
+        DesktopUtils.openURI(uri);
     }
 
     private void hideNode(javafx.scene.@NonNull Node node) {

@@ -1,16 +1,26 @@
-#!/usr/bin/env bash
-set -e
+#!/bin/bash
 
+set -e
+set -euo pipefail
+
+BUILD_JRE=false
 SKIP_JAVA=false
 SKIP_NATIVE=false
+RUN_AFTER=false
 
 for arg in "$@"; do
     case "$arg" in
+        --build-jre)
+            BUILD_JRE=true
+            ;;
         --skip-java)
             SKIP_JAVA=true
             ;;
         --skip-native)
             SKIP_NATIVE=true
+            ;;
+        -ra)
+            RUN_AFTER=true
             ;;
         *)
             echo "Unknown flag"
@@ -19,8 +29,27 @@ for arg in "$@"; do
     esac
 done
 
+echo "Start building project..."
+
+if [ "$BUILD_JRE" = true ]; then
+  echo "Creating pornviewer runtime..."
+
+  rm -rf build/pornviewer-runtime
+  jlink --add-modules java.base,java.desktop,java.naming,java.net.http,java.scripting,java.sql,jdk.httpserver,jdk.jfr,jdk.unsupported,jdk.crypto.ec,jdk.management.agent,java.xml.crypto,java.sql.rowset \
+        --strip-debug \
+        --no-header-files \
+        --no-man-pages \
+        --compress=zip-9 \
+        --output build/pornviewer-runtime
+  rm -rf build/pornviewer-runtime/legal
+  du -sh build/pornviewer-runtime
+  find build/pornviewer-runtime -type f \( -name "*.dylib" -o -perm +111 \) -exec codesign --force --sign "PlovDev-signature" {} + 2>/dev/null
+  echo "PornViewer runtime created successfully"
+fi
+
 if [ "$SKIP_JAVA" = false ]; then
-  mvn clean package dependency:copy-dependencies -Dmaven.test.skip=true
+  echo "Packing jar modules..."
+  mvn -ntp -q clean package dependency:copy-dependencies -Dmaven.test.skip=true
 
   find . -path "*/target/*.jar" ! -name "original-*.jar" ! -name "*-shaded.jar" -exec cp {} ./build/mods/ \;
   rm -f ./build/mods/javafx-base-20.0.2.jar \
@@ -28,9 +57,11 @@ if [ "$SKIP_JAVA" = false ]; then
         ./build/mods/javafx-fxml-20.0.2.jar \
         ./build/mods/javafx-graphics-20.0.2.jar \
         ./build/mods/javafx-media-20.0.2.jar
+  echo "Java modules packad"
 fi
 
 if [ "$SKIP_NATIVE" = false ]; then
+  echo "Building native launcher..."
   xxd -i app/src/main/resources/splashscreen-2.png > launcher/splash_data.h
 
   clang++ -dynamiclib -std=c++17 -O2 -fobjc-arc \
@@ -50,4 +81,12 @@ if [ "$SKIP_NATIVE" = false ]; then
 
   codesign --force --sign "PlovDev-signature" --identifier "com.plovdev.pornviewer.launcher" build/liblauncher.dylib
   codesign --force --sign "PlovDev-signature" --identifier "com.plovdev.pornviewer.PornViewer" build/PornViewer
+  echo "Native launcher builded"
 fi
+
+if [ "$RUN_AFTER" = true ]; then
+  echo "Executing builded PornViewer..."
+  build/PornViewer
+fi
+
+echo "Project builded successfully"

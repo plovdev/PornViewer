@@ -1,3 +1,5 @@
+#define __STDC_WANT_LIB_EXT1__ 1
+
 #include <jni.h>
 #include <dlfcn.h>
 #include <mach-o/dyld.h>
@@ -25,7 +27,7 @@ namespace fs = std::filesystem;
 static jmethodID getSplashStatusValue;
 static jmethodID getSplashStatusMsgSize;
 static jmethodID getSplashStatusMsg;
-bool JNIInited = false;
+static bool JNIInited = false;
 
 static void initJNI(JNIEnv* env) {
     if (!JNIInited) {
@@ -34,6 +36,16 @@ static void initJNI(JNIEnv* env) {
         getSplashStatusMsgSize = env->GetMethodID(splashStatus, "messageLength", "()I");
         getSplashStatusMsg = env->GetMethodID(splashStatus, "message", "()Ljava/lang/String;");
         JNIInited = true;
+    }
+}
+
+static void throwJNIException(JNIEnv* env, const char* clsName, const char* msg) {
+    if (env != nullptr && clsName != nullptr) {
+        jclass error = env->FindClass(clsName);
+        if (error != nullptr) {
+            env->ThrowNew(error, msg);
+            env->DeleteLocalRef(error);
+        }
     }
 }
 
@@ -61,8 +73,39 @@ extern "C" {
 
     JNIEXPORT jbyteArray JNICALL Java_com_plovdev_pornviewer_system_launcher_LauncherApi_requestAppPin(JNIEnv* env, jclass) {
         initJNI(env);
-        // TODO: int32_t code = requestInput(uint16_t* outputText, int32_t outputTextSize);
-        return nullptr;
+        uint8_t* outputText = nullptr;
+        int32_t outputTextSize = 0;
+
+        int32_t code = requestInput(&outputText, &outputTextSize);
+        if (code == 0 && outputText != nullptr) {
+            if (outputTextSize <= 0) {
+                std::free(outputText);
+                return env->NewByteArray(0); // allow empty input
+            }
+            jbyteArray receivedPassword = env->NewByteArray(outputTextSize);
+            if (receivedPassword == nullptr) {
+                memset_s(outputText, (size_t)outputTextSize + 2, 0, (size_t)outputTextSize + 2);
+                std::free(outputText);
+                return nullptr;
+            }
+            env->SetByteArrayRegion(receivedPassword, 0, outputTextSize, reinterpret_cast<const jbyte*>(outputText));
+            memset_s(outputText, (size_t)outputTextSize + 2, 0, (size_t)outputTextSize + 2);
+            std::free(outputText);
+            return receivedPassword;
+        } else {
+            switch (code) {
+                case -3:
+                    throwJNIException(env, "com/plovdev/pornviewer/system/exceptions/NativeSystemException", "Unknown native exception in requestAppPin method");
+                    break;
+                case -2:
+                    throwJNIException(env, "org/plovdev/keyer/exceptions/AuthenticationCanceledException", "User has canceled operation");
+                    break;
+                case -1:
+                    throwJNIException(env, "java/lang/IllegalArgumentException", "Illegal arguments in native function");
+                    break;
+            }
+            return nullptr;
+        }
     }
 }
 
@@ -149,7 +192,7 @@ int main(int argc, char* argv[]) {
     }
 
     if (!fs::exists(jvmLibPath)) {
-        std::cerr << "JVM lib no found: " << jvmLibPath << "\n";
+        std::cerr << "JVM lib not found: " << jvmLibPath << "\n";
         return 1;
     }
 
@@ -170,7 +213,7 @@ int main(int argc, char* argv[]) {
     using CreateJavaVM_t = jint (JNICALL *)(JavaVM**, void**, void*);
     auto createJavaVM = reinterpret_cast<CreateJavaVM_t>(dlsym(jvmHandle, "JNI_CreateJavaVM"));
     if (!createJavaVM) {
-        std::cerr << "Entry point JNI_CreateJavaVM no found\n";
+        std::cerr << "Entry point JNI_CreateJavaVM not found\n";
         dlclose(jvmHandle);
         return 1;
     }
@@ -259,7 +302,7 @@ int main(int argc, char* argv[]) {
         jclass mainClass = env->FindClass(mainClassName.c_str());
         if (!mainClass || env->ExceptionCheck()) {
             env->ExceptionDescribe();
-            std::cerr << "Main class no found: " << mainClassName << "\n";
+            std::cerr << "Main class not found: " << mainClassName << "\n";
             exitCode = 1;
             jvm->DestroyJavaVM();
             stopMainEventLoop();

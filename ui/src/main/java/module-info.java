@@ -14,7 +14,6 @@ module ui {
     requires services;
     requires settings;
     requires systemapi;
-    requires java.desktop;
     requires org.jetbrains.annotations;
     requires security;
 

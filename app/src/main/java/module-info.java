@@ -1,8 +1,6 @@
 module app {
-    requires java.desktop;
 
     requires eda;
-    requires java.datatransfer;
     requires javafx.graphics;
     requires org.jspecify;
     requires org.slf4j;
